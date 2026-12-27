@@ -31,6 +31,13 @@ export const categoryType = defineType({
       ],
     },
     {
+      name: 'sortOrder',
+      title: 'Gallery order',
+      description: 'Lower numbers come first in the public gallery. Leave empty to use 0.',
+      type: 'number',
+      validation: (Rule) => Rule.integer().min(0),
+    },
+    {
       name: 'slug',
       title: 'Slug',
       type: 'slug',
@@ -41,4 +48,47 @@ export const categoryType = defineType({
       validation: (Rule) => Rule.required(),
     },
   ],
+  preview: {
+    select: {title: 'title.en', subtitle: 'title.bg', name: 'name'},
+    prepare: ({title, subtitle, name}) => ({title: title || name, subtitle}),
+  },
 })
+
+// Optional starting values only. Editors still create and publish documents;
+// existing categories, including their IDs and slugs, remain unchanged.
+export const categoryTemplates = [
+  {
+    id: 'category-jewelry',
+    title: 'Category — Jewelry',
+    schemaType: 'category',
+    value: {
+      name: 'Jewelry',
+      title: {en: 'Jewelry', bg: 'Бижута'},
+      slug: {_type: 'slug', current: 'jewelry'},
+      sortOrder: 10,
+    },
+  },
+  {
+    id: 'category-furniture',
+    title: 'Category — Furniture',
+    schemaType: 'category',
+    value: {
+      name: 'Furniture',
+      title: {en: 'Furniture', bg: 'Мебели'},
+      slug: {_type: 'slug', current: 'furniture'},
+      sortOrder: 20,
+    },
+  },
+  {
+    id: 'category-accessories',
+    title: 'Category — Accessories',
+    schemaType: 'category',
+    value: {
+      name: 'Accessories',
+      title: {en: 'Accessories', bg: 'Аксесоари'},
+      slug: {_type: 'slug', current: 'accessories'},
+      sortOrder: 30,
+    },
+  },
+]
+

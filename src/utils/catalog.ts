@@ -65,13 +65,32 @@ export function getCategoryKey(product: Product) {
 }
 
 export function getCategoryFilters(products: Product[], locale: Locale) {
-  const categories = new Map<string, string>();
+  const categories = new Map<string, { label: string; sortOrder: number }>();
   for (const product of products) {
     const key = getCategoryKey(product);
     const label = getLocalizedText(product.category?.title, locale);
-    if (key && label) categories.set(key, label);
+    if (!key || !label || categories.has(key)) continue;
+
+    const order = product.category?.sortOrder;
+    const sortOrder =
+      typeof order === 'number' && Number.isSafeInteger(order) && order >= 0 ? order : 0;
+    categories.set(key, { label, sortOrder });
   }
-  return categories;
+
+  // Category order is editorial and independent of item creation date or locale.
+  const sorted = [...categories.entries()].sort(
+    ([idA, a], [idB, b]) => a.sortOrder - b.sortOrder || (idA < idB ? -1 : idA > idB ? 1 : 0)
+  );
+  return new Map(sorted.map(([id, category]) => [id, category.label]));
+}
+
+export function getGallerySelection(products: Product[], locale: Locale, selection: string | null) {
+  const categories = getCategoryFilters(products, locale);
+  const activeCategory = selection && categories.has(selection) ? selection : null;
+  const filteredProducts = activeCategory
+    ? products.filter((product) => getCategoryKey(product) === activeCategory)
+    : products;
+  return { categories, activeCategory, filteredProducts };
 }
 
 export function getGalleryPaths(products: Product[]) {
