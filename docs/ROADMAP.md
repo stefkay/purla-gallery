@@ -2,7 +2,7 @@
 
 Goal: stabilize the existing gallery before expanding content and customer inquiries, with future commerce readiness and minimal complexity.
 
-Status: proposed in the documentation PR. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
+Status: the documentation PR (#1) was merged; the next PR addresses web dependency and security updates. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
 
 ## Audit baseline
 
@@ -34,12 +34,16 @@ P0 = urgent security/build blocker; P1 = important correctness/maintenance issue
 
 ### 1. Project foundation and documentation
 
-- [ ] Review and merge the documentation-only PR: AGENTS.md, architecture and roadmap.
+- [x] Review and merge the documentation-only PR: AGENTS.md, architecture and roadmap.
 - [ ] Record any owner-approved adjustments in the same documents.
 
 Acceptance: only documentation changes; agreed priorities, scope boundaries and review workflow are recorded.
 
 ### 2. Build baseline and security updates
+
+The web upgrade PR also moves necessary root CMS cleanup forward (phase 3). The independent Studio and its lockfile stay unchanged for a dedicated follow-up. Vercel confirmed a successful deployment of the merged documentation baseline; the local baseline installation was blocked during fetching. The web workflow checks the gallery using only public Sanity identifiers. Studio checks and dependency monitoring remain follow-up tasks.
+
+Web upgrade verification (2026-12-27): Yarn Classic installation and frozen recheck, lint and TypeScript succeeded on Node 24.24.0. The updated root lockfile audit found 2 unique moderate advisories (both `minimatch` through TypeScript ESLint; patched releases require a new major outside the current declared range) and no high/critical advisories. The full Studio audit has not been rerun. Next.js compiled successfully, but page-data collection was blocked by a DNS/network error reaching the Sanity CDN in the local environment. The PR build and Vercel Preview must be checked before merging.
 
 - [ ] Verify fresh installs from both committed lockfiles, baseline lint, TypeScript and builds; record failures.
 - [ ] Confirm Vercel and Studio runtime support; prefer a supported Node 24 LTS release and pin compatible Yarn Classic (1.22.22 candidate).

@@ -7,41 +7,35 @@
     "start": "next start",
     "lint": "eslint src",
     "format": "prettier --write .",
-    "postinstall": "yarn install-studio",
-    "install-studio": "cd studio && yarn install",
-    "build:studio": "cd studio && yarn build",
-    "build": "next build && yarn build:studio"
+    "install-studio": "yarn --cwd studio install --frozen-lockfile",
+    "build:studio": "yarn --cwd studio build",
+    "build": "next build",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@heroicons/react": "2.2.0",
-    "@portabletext/react": "3.2.1",
-    "@sanity/client": "6.29.0",
-    "@sanity/image-url": "1.1.0",
-    "@sanity/vision": "3.88.2",
+    "@sanity/client": "6.29.1",
+    "@sanity/image-url": "1.2.0",
     "clsx": "^2.1.1",
-    "lodash": "^4.17.21",
-    "lucide-preact": "0.503.0",
-    "next": "16.4.6",
-    "next-sanity": "9.10.2",
-    "react": "19.0.0",
-    "react-dom": "19.0.0",
-    "sanity": "3.88.2",
-    "sass": "1.86.3",
-    "styled-components": "6",
-    "tailwind-merge": "^3.2.0"
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "2.6.2"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "3",
-    "@tailwindcss/postcss": "4.1.4",
-    "@types/node": "20",
-    "@types/react": "19",
-    "@types/react-dom": "19",
-    "autoprefixer": "10.4.21",
-    "eslint": "9",
-    "eslint-config-next": "16.4.6",
-    "postcss": "8",
-    "prettier": "3.5.3",
-    "tailwindcss": "3.4.1",
-    "typescript": "5"
-  }
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "10.7.1",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "postcss": "8.5.35",
+    "prettier": "3.10.3",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "yarn@1.22.22"
 }
