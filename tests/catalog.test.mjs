@@ -214,3 +214,135 @@ test('legacy and invalid order values default to zero, with stable ID tie-break 
   // Missing category title never hides an otherwise eligible piece.
   assert.equal(getGallerySelection(products, 'en', null).filteredProducts.length, 5);
 });
+
+const jewelryRoot = { ...category, sortOrder: 10, hasParent: false };
+const stud = {
+  _id: 'stud',
+  title: { en: 'Stud Earrings', bg: 'Обеци на щифт' },
+  sortOrder: 10,
+  parent: jewelryRoot,
+};
+const drop = {
+  _id: 'drop',
+  title: { en: 'Drop Earrings', bg: 'Висящи обеци' },
+  sortOrder: 20,
+  parent: jewelryRoot,
+};
+const furnitureRoot = { _id: 'furniture', title: { en: 'Furniture', bg: 'Мебели' }, sortOrder: 20 };
+
+test('child-only categories expose their parent; selecting a parent includes all its children and direct pieces', () => {
+  const products = eligibleProducts([
+    document('drop-piece', { category: drop }),
+    document('chair', { category: furnitureRoot }),
+    document('stud-piece', { category: stud }),
+  ]);
+  assert.deepEqual(
+    [...getCategoryFilters(products, 'en')],
+    [
+      ['jewelry', 'Jewelry'],
+      ['furniture', 'Furniture'],
+    ]
+  );
+  assert.deepEqual(
+    [...getCategoryFilters(products, 'bg')],
+    [
+      ['jewelry', 'Бижута'],
+      ['furniture', 'Мебели'],
+    ]
+  );
+  assert.equal(getGallerySelection(products, 'en', null, 'stud').subcategories.size, 0);
+  assert.equal(getGallerySelection(products, 'en', null, 'stud').activeSubcategory, null);
+  const all = getGallerySelection(
+    [...products, document('direct', { category: jewelryRoot })],
+    'en',
+    'jewelry'
+  );
+  assert.deepEqual(
+    [...all.subcategories],
+    [
+      ['stud', 'Stud Earrings'],
+      ['drop', 'Drop Earrings'],
+    ]
+  );
+  assert.deepEqual(
+    all.filteredProducts.map((p) => p._id),
+    ['drop-piece', 'stud-piece', 'direct']
+  );
+  const selected = getGallerySelection(products, 'bg', 'jewelry', 'stud');
+  assert.equal(selected.activeSubcategory, 'stud');
+  assert.deepEqual(
+    [...selected.subcategories],
+    [
+      ['stud', 'Обеци на щифт'],
+      ['drop', 'Висящи обеци'],
+    ]
+  );
+  assert.deepEqual(
+    selected.filteredProducts.map((p) => p._id),
+    ['stud-piece']
+  );
+  const switched = getGallerySelection(products, 'en', 'furniture', 'stud');
+  assert.equal(switched.subcategories.size, 0);
+  assert.equal(switched.activeSubcategory, null);
+  assert.deepEqual(
+    switched.filteredProducts.map((p) => p._id),
+    ['chair']
+  );
+});
+
+test('empty subcategories and parent categories disappear, stale selections fall back safely', () => {
+  const products = eligibleProducts([
+    document('stud-piece', { category: stud }),
+    document('drop-piece', { category: drop }),
+    document('broken', { category: drop, images: [] }),
+    document('chair', { category: furnitureRoot }),
+  ]);
+  const afterDrop = products.filter((p) => p._id !== 'drop-piece');
+  const staleChild = getGallerySelection(afterDrop, 'en', 'jewelry', 'drop');
+  assert.deepEqual([...staleChild.subcategories.keys()], ['stud']);
+  assert.equal(staleChild.activeSubcategory, null);
+  assert.deepEqual(
+    staleChild.filteredProducts.map((p) => p._id),
+    ['stud-piece']
+  );
+  const afterAll = afterDrop.filter((p) => p._id !== 'stud-piece');
+  const staleRoot = getGallerySelection(afterAll, 'en', 'jewelry', 'stud');
+  assert.deepEqual([...staleRoot.categories.keys()], ['furniture']);
+  assert.equal(staleRoot.activeCategory, null);
+  assert.equal(staleRoot.activeSubcategory, null);
+  assert.deepEqual(staleRoot.filteredProducts, afterAll);
+});
+
+test('malformed, unresolved and overly deep parent links fall back to the direct category', () => {
+  const products = eligibleProducts([
+    document('cycle', { category: { ...stud, parent: { ...stud, hasParent: true } } }),
+    document('deep', { category: { ...drop, parent: { ...jewelryRoot, hasParent: true } } }),
+    document('unresolved', { category: { ...furnitureRoot, parent: null } }),
+    document('untitled-parent', {
+      category: {
+        _id: 'other',
+        title: { en: 'Other' },
+        parent: { _id: 'untitled', hasParent: false },
+      },
+    }),
+  ]);
+  assert.deepEqual(
+    [...getCategoryFilters(products, 'en').keys()],
+    ['other', 'stud', 'drop', 'furniture']
+  );
+  assert.deepEqual(getGallerySelection(products, 'en', null).filteredProducts, products);
+  assert.equal(getGallerySelection(products, 'en', 'stud').subcategories.size, 0);
+});
+
+test('related pieces remain in the exact assigned category, not all children of the same parent', () => {
+  const products = eligibleProducts([
+    document('stud-one', { category: stud }),
+    document('drop-one', { category: drop }),
+    document('stud-two', { category: stud }),
+    document('jewelry-direct'),
+  ]);
+  assert.deepEqual(
+    getProductPage(products, 'stud-one').props.related.map((p) => p._id),
+    ['stud-two']
+  );
+});

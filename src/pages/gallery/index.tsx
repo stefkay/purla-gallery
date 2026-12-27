@@ -25,13 +25,16 @@ const Gallery = ({ products }: { products: Product[] }) => {
   const locale = getLocale(router.locale);
   const t = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const [view, setView] = useState<'grid' | 'list'>('grid');
-  const { categories, activeCategory, filteredProducts } = getGallerySelection(
-    products,
-    locale,
-    selectedCategory
-  );
+  const { categories, activeCategory, subcategories, activeSubcategory, filteredProducts } =
+    getGallerySelection(products, locale, selectedCategory, selectedSubcategory);
   const filters: [string | null, string][] = [[null, t.allPieces], ...categories.entries()];
+
+  const subfilters: [string | null, string][] = [
+    [null, t.allInCategory],
+    ...subcategories.entries(),
+  ];
 
   return (
     <div className="gallery-page">
@@ -40,18 +43,42 @@ const Gallery = ({ products }: { products: Product[] }) => {
       </div>
       <div className="gallery-toolbar">
         {!!categories.size && (
-          <div role="group" aria-label={t.galleryFilters} className="gallery-filters">
-            {filters.map(([key, label]) => (
-              <button
-                key={key === null ? 'all-pieces' : `category-${key}`}
-                type="button"
-                aria-pressed={activeCategory === key}
-                onClick={() => setSelectedCategory(key)}
-                className={`gallery-filter-button ${activeCategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
+          <div className="flex min-w-0 flex-col gap-3">
+            <div role="group" aria-label={t.galleryFilters} className="gallery-filters">
+              {filters.map(([key, label]) => (
+                <button
+                  key={key === null ? 'all-pieces' : `category-${key}`}
+                  type="button"
+                  aria-pressed={activeCategory === key}
+                  onClick={() => {
+                    setSelectedCategory(key);
+                    setSelectedSubcategory(null);
+                  }}
+                  className={`gallery-filter-button ${activeCategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {!!subcategories.size && (
+              <div
+                role="group"
+                aria-label={t.gallerySubcategoryFilters}
+                className="gallery-filters"
               >
-                {label}
-              </button>
-            ))}
+                {subfilters.map(([key, label]) => (
+                  <button
+                    key={key === null ? 'all-in-category' : `subcategory-${key}`}
+                    type="button"
+                    aria-pressed={activeSubcategory === key}
+                    onClick={() => setSelectedSubcategory(key)}
+                    className={`gallery-filter-button ${activeSubcategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
         <div role="group" aria-label={t.galleryView} className="gallery-view-toggle">
@@ -73,7 +100,7 @@ const Gallery = ({ products }: { products: Product[] }) => {
         {filteredProducts.length === 1 ? t.pieceCountSingle : t.pieceCount}
       </p>
       <div
-        key={`${view}-${activeCategory}`}
+        key={`${view}-${activeCategory}-${activeSubcategory}`}
         className={
           view === 'grid'
             ? 'gallery-results gallery-grid'

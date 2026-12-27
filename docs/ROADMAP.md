@@ -2,7 +2,7 @@
 
 Goal: stabilize the existing gallery before expanding content and customer inquiries, with future commerce readiness and minimal complexity.
 
-Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability PR #9 was merged. The dynamic categories follow-up is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
+Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability PR #9 was merged. Dynamic categories PR #10 was merged; the two-level category hierarchy follow-up is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
 
 ## Audit baseline
 
@@ -89,12 +89,12 @@ Acceptance: no avoidable broken detail routes, missing-field crashes or obvious 
 
 ### 5. Dynamic categories
 
-The existing flat Category document and Product reference are already extensible. This follow-up adds optional creation templates for Jewelry, Furniture and Accessories, bilingual Studio previews, optional gallery sort order and category-neutral public copy. Generic categories remain available; no existing IDs or slugs are changed. Categories are created/published by the maintainer only after reviewing the updated Studio. [Editor instructions](../studio/README.md#manage-gallery-categories). The phase checklist remains pending merge and content/visual review.
+The existing Category document and Product reference are already extensible. PR #10 added optional creation templates for Jewelry, Furniture and Accessories, bilingual Studio previews, optional gallery sort order and category-neutral public copy. The hierarchy follow-up adds an optional parent reference and a second filter row for populated subcategories of the selected root. Generic categories remain available; no existing IDs or slugs are changed. Categories are created/published by the maintainer only after reviewing the updated Studio. [Editor instructions](../studio/README.md#manage-gallery-categories). The phase checklist remains pending merge and content/visual review.
 
 - [ ] Review existing category references and add Jewelry, Furniture and Accessories support without changing existing slugs or IDs.
-- [ ] Reuse the current product-derived category filtering where practical. Add category hierarchy only if needed.
+- [ ] Reuse product-derived category filtering with two-level hierarchy for Jewelry (Stud Earrings, Drop Earrings) and other categories as needed.
 - [ ] Show public categories only when they have an eligible published item. Empty/draft-only categories stay usable in Studio but hidden on the website; handle stale or invalid filter selections.
-- [ ] Verify first publication, last unpublication, category ordering and BG/EN labels.
+- [ ] Verify first publication, last unpublication, category ordering, hierarchy and BG/EN labels.
 
 Acceptance: current jewelry gallery remains intact; other categories appear automatically only when populated. No empty public category pages.
 

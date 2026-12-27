@@ -27,7 +27,10 @@ export const productsQuery = /* groq */ `
     materials,
     availability,
     tags,
-    category->{_id, title, slug, sortOrder},
+    category->{
+      _id, title, slug, sortOrder,
+      parent->{_id, title, sortOrder, "hasParent": defined(parent._ref)}
+    },
     images[]{${imageFields}},
     thumbnail{${imageFields}}
   }

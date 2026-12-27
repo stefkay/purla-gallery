@@ -1,11 +1,15 @@
 import type { LocalizedNumber, LocalizedString } from '@/types/locale';
 import type { SanityImage } from '@/types/image';
 
-export type Category = {
+export type CategorySummary = {
   _id: string;
   title?: LocalizedString | null;
   sortOrder?: number | null;
+};
+
+export type Category = CategorySummary & {
   slug?: { current?: string | null } | null;
+  parent?: (CategorySummary & { hasParent: boolean }) | null;
 };
 
 export type Product = {
