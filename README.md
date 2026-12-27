@@ -1,136 +1,72 @@
 # Purla Gallery
 
-A showcase application for artisan artists to display their handmade items. This platform allows creators to present their unique products in an elegant, responsive gallery with multilingual support.
+A bilingual (English/Bulgarian), image-led portfolio for handmade artisan items. The current gallery is not a checkout or e-commerce system.
 
-<!-- Add a screenshot of your application here -->
-<!-- ![Purla Gallery Screenshot](public/purla_screenshot.png) -->
+## Stack
 
-## 🚀 Tech Stack
+- Next.js Pages Router, React, TypeScript, Tailwind CSS and Heroicons.
+- Sanity Content Lake and image CDN, accessed through the Sanity client and image URL builder.
+- A separate Sanity Studio in `studio/`, with its own package manifest and lockfile.
+- ESLint and Prettier.
 
-### Frontend
+See [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md) and [contributor instructions](AGENTS.md).
 
-- **[Next.js](https://nextjs.org/)** (v15.3) - React framework with server-side rendering and static site generation
-- **[React](https://react.dev/)** (v19) - UI library for building component-based interfaces
-- **[TypeScript](https://www.typescriptlang.org/)** (v5) - Typed JavaScript for better developer experience
-- **[Tailwind CSS](https://tailwindcss.com/)** (v3.4) - Utility-first CSS framework
-- **[SASS](https://sass-lang.com/)** - CSS preprocessor for advanced styling
-- **[Heroicons](https://heroicons.com/)** - Beautiful hand-crafted SVG icons
+## Setup
 
-### Backend & CMS
+Use Node.js 24 LTS (see `.nvmrc`) and Yarn Classic 1.22.22. With Corepack installed, `corepack enable` enables the pinned package manager. Alternatively install Yarn Classic 1.22.22 directly.
 
-- **[Sanity.io](https://www.sanity.io/)** (v3) - Headless CMS for structured content
-- **[Sanity Studio](https://www.sanity.io/studio)** - Customizable content studio
-- **[Next-Sanity](https://github.com/sanity-io/next-sanity)** - Sanity integration for Next.js
-
-### Internationalization
-
-- Custom i18n implementation with support for English and Bulgarian
-
-### Development Tools
-
-- **[ESLint](https://eslint.org/)** (v9) - JavaScript/TypeScript linter
-- **[Prettier](https://prettier.io/)** (v3.5) - Code formatter
-- **[TurboPack](https://turbo.build/pack)** - Next.js bundler for faster development
-
-## 🌟 Features
-
-- **Responsive Design**: Optimized for all device sizes
-- **Theme System**: Light and dark themes with design tokens
-- **Multilingual Support**: English and Bulgarian languages
-- **Product Gallery**: Grid layout with responsive cards
-- **Product Details**: Individual product pages with images and descriptions
-- **CMS Integration**: Content management through Sanity Studio
-
-## 🏁 Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (v18 or later)
-- [Yarn](https://yarnpkg.com/) package manager
-- [Git](https://git-scm.com/) for version control
-
-### Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/yourusername/purla-gallery.git
-   cd purla-gallery
-   ```
-
-2. Install dependencies for the main project:
-
-   ```bash
-   yarn install
-   ```
-
-3. Install dependencies for Sanity Studio:
-   ```bash
-   cd studio
-   yarn install
-   cd ..
-   ```
-
-### Development
-
-1. Start the Next.js development server:
-
-   ```bash
-   yarn dev
-   ```
-
-   The application will be available at [http://localhost:3000](http://localhost:3000)
-
-2. Start the Sanity Studio development server:
-   ```bash
-   cd studio
-   yarn dev
-   ```
-   Sanity Studio will be available at [http://localhost:3333](http://localhost:3333)
-
-### Building for Production
-
-1. Build the Next.js application:
-
-   ```bash
-   yarn build
-   ```
-
-2. Build Sanity Studio:
-   ```bash
-   cd studio
-   yarn build
-   ```
-
-### Deployment
-
-- Deploy the Next.js application to [Vercel](https://vercel.com/) or your preferred hosting provider
-- Deploy Sanity Studio using `yarn deploy` from the studio directory
-
-## 📁 Project Structure
-
-```
-purla-gallery/
-├── public/                  # Static assets and localization files
-│   ├── locales/             # Translation files
-│   │   ├── en/              # English translations
-│   │   └── bg/              # Bulgarian translations
-├── src/
-│   ├── components/          # React components
-│   ├── interfaces/          # TypeScript interfaces
-│   ├── pages/               # Next.js pages
-│   ├── sanity/              # Sanity configuration
-│   ├── styles/              # SCSS styles and themes
-│   │   ├── design-tokens.scss  # Design system tokens
-│   │   └── themes.scss      # Theme definitions
-│   ├── types/               # TypeScript type definitions
-│   └── utils/               # Utility functions
-├── studio/                  # Sanity Studio
-│   ├── schemaTypes/         # Content schemas
-│   └── ...
-└── ...
+```bash
+git clone https://github.com/stefkay/purla-gallery.git
+cd purla-gallery
+yarn install --frozen-lockfile
+cp env.local.template .env.local
 ```
 
-## 📄 License
+In `.env.local`, configure the Sanity project ID and dataset used by your gallery. These public identifiers must match the Studio configuration. Optional variables are the Sanity API version and the site's canonical origin. Do not put credentials in any `NEXT_PUBLIC_` variable. The public dataset must be readable for static page generation.
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+### Gallery development and checks
+
+```bash
+yarn dev           # http://localhost:3000
+yarn lint
+yarn typecheck
+yarn build
+yarn start         # serve the production build
+```
+
+The web build and its dependency install no longer install or build Sanity Studio implicitly. The gallery build reads published Sanity content; it does not write to the dataset.
+
+### Studio development and checks
+
+```bash
+yarn install-studio           # frozen installation of studio/yarn.lock
+yarn --cwd studio dev         # http://localhost:3333
+yarn --cwd studio tsc --noEmit
+yarn build:studio             # separate Studio build
+```
+
+Use the Studio to manage content. The root application does not embed a Studio route. Do not run Studio deployment or mutate production records during code review.
+
+## Deployment
+
+- Deploy the gallery to Vercel using Node.js 24, the root Yarn lockfile and `yarn build`. Provide the same public Sanity environment variables in the build environment. The image optimizer accepts images only from that project's dataset.
+- The independent Studio can be deployed separately using `yarn --cwd studio deploy` after maintainer approval. Its schema and deployment configuration are not part of the gallery build.
+- The **Web checks** PR workflow installs the root lockfile, lints, typechecks and builds using the public Sanity identifiers from `studio/sanity.config.ts`. PR checks are read-only and must not require private deployment or CMS credentials. Studio checks remain independent.
+
+## Project structure
+
+```text
+public/locales/     BG/EN translations and static assets
+src/pages/          Pages Router and API routes
+src/components/     Shared and page-oriented UI
+src/sanity/         Web client, queries and image helpers
+src/styles/         CSS tokens, base and component styles
+src/types/          Shared types
+src/interfaces/     Existing item interface
+studio/             Independent Sanity Studio and schema types
+docs/               Architecture and roadmap
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

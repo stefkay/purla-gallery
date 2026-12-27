@@ -23,7 +23,10 @@ export default function AnnouncementBar() {
           signal: controller.signal,
           cache: 'no-store',
         });
-        if (response.ok) setAnnouncement(await response.json());
+        if (response.ok) {
+          setAnnouncement(await response.json());
+          setNow(Date.now());
+        }
       } catch {
         /* Keep the optional banner hidden on initial network failure. */
       }
@@ -31,7 +34,6 @@ export default function AnnouncementBar() {
     void refresh();
     const polling = window.setInterval(() => void refresh(), 60000);
     const clock = window.setInterval(() => setNow(Date.now()), 1000);
-    setNow(Date.now());
     return () => {
       controller.abort();
       clearInterval(polling);

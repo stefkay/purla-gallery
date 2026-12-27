@@ -16,8 +16,11 @@ export default function ProductSEO({ product, locale = 'en' }: ProductSEOProps) 
     '@type': 'Product',
     sku: product.productNumber,
     name: product.metaTitle?.[locale] || product.title[locale],
-    image: [...(product.thumbnail ? [urlFor(product.thumbnail).url()] : []), ...product.images.map((img) => urlFor(img).url())],
-    description: product.metaDescription?.[locale] || product.description[locale],
+    image: [
+      ...(product.thumbnail ? [urlFor(product.thumbnail).url()] : []),
+      ...product.images.map((img) => urlFor(img).url()),
+    ],
+    description: product.metaDescription?.[locale] || product.description?.[locale],
     brand: {
       '@type': 'Brand',
       name: 'Purla',
@@ -30,9 +33,11 @@ export default function ProductSEO({ product, locale = 'en' }: ProductSEOProps) 
       <title>{product.metaTitle?.[locale] || product.title[locale]}</title>
       <meta
         name="description"
-        content={product.metaDescription?.[locale] || product.description[locale]}
+        content={product.metaDescription?.[locale] || product.description?.[locale]}
       />
-      <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
+      <script type="application/ld+json">
+        {JSON.stringify(structuredData).replace(/</g, '\\u003c')}
+      </script>
     </Head>
   );
 }
