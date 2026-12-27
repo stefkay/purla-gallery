@@ -1,6 +1,6 @@
 import type { GetStaticPropsResult } from 'next';
 import type { SanityImage } from '@/types/image';
-import type { CmsImage, CmsProduct, Product } from '@/types/product';
+import type { CategorySummary, CmsImage, CmsProduct, Product } from '@/types/product';
 import { getLocalizedText, supportedLocales, type Locale } from '../types/locale.ts';
 
 export const GALLERY_REVALIDATE_SECONDS = 60;
@@ -64,14 +64,30 @@ export function getCategoryKey(product: Product) {
   return category && getLocalizedText(category.title, 'en') ? category._id : undefined;
 }
 
-export function getCategoryFilters(products: Product[], locale: Locale) {
+function getRootCategory(product: Product): CategorySummary | undefined {
+  const category = product.category;
+  if (!category || !getCategoryKey(product)) return undefined;
+  const parent = category.parent;
+  // Malformed, unresolved or deeper legacy relationships never hide a piece.
+  if (
+    parent?._id &&
+    parent._id !== category._id &&
+    !parent.hasParent &&
+    getLocalizedText(parent.title, 'en')
+  ) {
+    return parent;
+  }
+  return category;
+}
+
+function sortCategoryFilters(entries: (CategorySummary | null | undefined)[], locale: Locale) {
   const categories = new Map<string, { label: string; sortOrder: number }>();
-  for (const product of products) {
-    const key = getCategoryKey(product);
-    const label = getLocalizedText(product.category?.title, locale);
+  for (const category of entries) {
+    const key = category?._id;
+    const label = getLocalizedText(category?.title, locale);
     if (!key || !label || categories.has(key)) continue;
 
-    const order = product.category?.sortOrder;
+    const order = category?.sortOrder;
     const sortOrder =
       typeof order === 'number' && Number.isSafeInteger(order) && order >= 0 ? order : 0;
     categories.set(key, { label, sortOrder });
@@ -84,13 +100,34 @@ export function getCategoryFilters(products: Product[], locale: Locale) {
   return new Map(sorted.map(([id, category]) => [id, category.label]));
 }
 
-export function getGallerySelection(products: Product[], locale: Locale, selection: string | null) {
+export function getCategoryFilters(products: Product[], locale: Locale) {
+  return sortCategoryFilters(products.map(getRootCategory), locale);
+}
+
+export function getGallerySelection(
+  products: Product[],
+  locale: Locale,
+  selection: string | null,
+  subSelection: string | null = null
+) {
   const categories = getCategoryFilters(products, locale);
   const activeCategory = selection && categories.has(selection) ? selection : null;
-  const filteredProducts = activeCategory
-    ? products.filter((product) => getCategoryKey(product) === activeCategory)
+  const categoryProducts = activeCategory
+    ? products.filter((product) => getRootCategory(product)?._id === activeCategory)
     : products;
-  return { categories, activeCategory, filteredProducts };
+  const subcategories = sortCategoryFilters(
+    activeCategory
+      ? categoryProducts
+          .filter((product) => getCategoryKey(product) !== activeCategory)
+          .map((product) => product.category)
+      : [],
+    locale
+  );
+  const activeSubcategory = subSelection && subcategories.has(subSelection) ? subSelection : null;
+  const filteredProducts = activeSubcategory
+    ? categoryProducts.filter((product) => getCategoryKey(product) === activeSubcategory)
+    : categoryProducts;
+  return { categories, activeCategory, subcategories, activeSubcategory, filteredProducts };
 }
 
 export function getGalleryPaths(products: Product[]) {

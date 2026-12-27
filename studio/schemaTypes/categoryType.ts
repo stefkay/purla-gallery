@@ -1,4 +1,5 @@
-import {defineType} from 'sanity'
+import {defineField, defineType} from 'sanity'
+import {categoryDocumentIds, validateCategoryParent} from './categoryParent'
 
 export const categoryType = defineType({
   name: 'category',
@@ -30,6 +31,22 @@ export const categoryType = defineType({
         },
       ],
     },
+    defineField({
+      name: 'parent',
+      title: 'Parent category',
+      type: 'reference',
+      to: [{type: 'category'}],
+      description:
+        'Leave empty for a main category. Select a main category to create a subcategory.',
+      options: {
+        filter: ({document}) => ({
+          filter: '!defined(parent._ref) && !(_id in $selfIds)',
+          params: {selfIds: categoryDocumentIds(document?._id)},
+        }),
+        disableNew: true,
+      },
+      validation: (Rule) => Rule.custom(validateCategoryParent),
+    }),
     {
       name: 'sortOrder',
       title: 'Gallery order',
@@ -91,4 +108,3 @@ export const categoryTemplates = [
     },
   },
 ]
-
