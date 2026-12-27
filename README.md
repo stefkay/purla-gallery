@@ -41,7 +41,8 @@ The web build and its dependency install no longer install or build Sanity Studi
 ```bash
 yarn install-studio           # frozen installation of studio/yarn.lock
 yarn --cwd studio dev         # http://localhost:3333
-yarn --cwd studio tsc --noEmit
+yarn --cwd studio lint
+yarn --cwd studio typecheck
 yarn build:studio             # separate Studio build
 ```
 
@@ -51,7 +52,9 @@ Use the Studio to manage content. The root application does not embed a Studio r
 
 - Deploy the gallery to Vercel using Node.js 24, the root Yarn lockfile and `yarn build`. Provide the same public Sanity environment variables in the build environment. The image optimizer accepts images only from that project's dataset.
 - The independent Studio can be deployed separately using `yarn --cwd studio deploy` after maintainer approval. Its schema and deployment configuration are not part of the gallery build.
-- The **Web checks** PR workflow installs the root lockfile, lints, typechecks and builds using the public Sanity identifiers from `studio/sanity.config.ts`. PR checks are read-only and must not require private deployment or CMS credentials. Studio checks remain independent.
+- The **Web checks** PR workflow installs the root lockfile, lints, typechecks and builds using the public Sanity identifiers from `studio/sanity.config.ts`. PR checks are read-only and must not require private deployment or CMS credentials. The **Studio checks** workflow independently installs, lints, typechecks and builds `studio/` when its files or runtime/workflow configuration change. Its build sets `PURLA_STUDIO_CHECK_BUILD=1` only for the CI bundle so that it checks the locked runtime without CDN auto-updates. Normal development and deployment keep the existing auto-update default; CI never deploys Studio.
+
+Dependabot checks the root package, `studio/` and GitHub Actions weekly and opens reviewable version-update PRs, grouping closely coupled dependencies such as Next.js/its ESLint config, React/React DOM, and Sanity/Vision. Review compatibility and security advisories before merging; no automatic merging is configured.
 
 ## Project structure
 

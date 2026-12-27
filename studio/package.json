@@ -9,29 +9,36 @@
     "start": "sanity start",
     "build": "sanity build",
     "deploy": "sanity deploy",
-    "deploy-graphql": "sanity graphql deploy"
+    "deploy-graphql": "sanity graphql deploy",
+    "lint": "eslint sanity.config.ts sanity.cli.ts schemaTypes",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "sanity"
   ],
   "dependencies": {
     "@sanity/vision": "6.28.2",
-    "react": "^19.2.2",
-    "react-dom": "^19.2.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "sanity": "6.28.2",
-    "styled-components": "^6.1.15"
+    "styled-components": "6.7.0"
   },
   "devDependencies": {
-    "@sanity/eslint-config-studio": "^6.0.0",
-    "@types/react": "^19.0.0",
-    "eslint": "^9.9.0",
-    "prettier": "^3.0.2",
-    "typescript": "^5.1.6"
+    "@sanity/eslint-config-studio": "7.0.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
   },
   "prettier": {
     "semi": false,
     "printWidth": 100,
     "bracketSpacing": false,
     "singleQuote": true
-  }
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "yarn@1.22.22"
 }

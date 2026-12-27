@@ -1,0 +1,41 @@
+name: Studio checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'studio/**'
+      - '.nvmrc'
+      - '.github/workflows/studio.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'studio/**'
+      - '.nvmrc'
+      - '.github/workflows/studio.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Enable Yarn Classic
+        run: npm install --global yarn@1.22.22
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn typecheck
+      # Test the installed, locked Studio runtime, not a CDN auto-update.
+      - run: yarn build --yes
+        env:
+          PURLA_STUDIO_CHECK_BUILD: '1'
