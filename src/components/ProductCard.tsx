@@ -1,8 +1,9 @@
-import { Product } from '@/interfaces/product';
+import type { Product } from '@/types/product';
+import { getProductPath, getProductTitle } from '@/utils/catalog';
 import Image from 'next/image';
 import { urlFor } from '@/sanity/lib/imageUrl';
 import Link from 'next/link';
-import { Locale } from '@/types/locale';
+import { getLocalizedText, type Locale } from '@/types/locale';
 import { useTranslation } from '@/utils/translation';
 
 interface ProductCardProps {
@@ -12,16 +13,16 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, locale, wide = false }: ProductCardProps) {
-  const { images, title, slug, category } = product;
+  const { images, category } = product;
   const t = useTranslation();
   const image = images?.[0];
-  const productTitle = title[locale] || title.en;
-  const categoryTitle = category?.title?.[locale] || category?.title?.en;
+  const productTitle = getProductTitle(product, locale);
+  const categoryTitle = getLocalizedText(category?.title, locale);
 
   return (
     <article className={`group product-card ${wide ? 'product-card--wide' : ''}`}>
       <Link
-        href={`/gallery/${slug.current}`}
+        href={getProductPath(product)}
         className="product-card-link"
         aria-label={`${productTitle} — ${t.viewDetails}`}
       >

@@ -2,7 +2,7 @@
 
 Goal: stabilize the existing gallery before expanding content and customer inquiries, with future commerce readiness and minimal complexity.
 
-Status: documentation PR #1 and web dependency/security PR #2 were merged. The Studio/dependency-monitoring follow-up is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
+Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability follow-up is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
 
 ## Audit baseline
 
@@ -74,6 +74,8 @@ Studio install, frozen lockfile recheck, lint, typecheck and static build succee
 Acceptance: one authoritative Studio configuration, smaller dependency set, both applications build with compatible dependencies, unchanged content and UI. No automatic migration or deployment of Studio.
 
 ### 4. Gallery reliability and code consistency
+
+The reliability follow-up uses the existing Pages Router and ISR interval, a single published catalog projection/eligibility helper, and Node 24's built-in test runner (no new dependency). It preserves stored IDs, slugs, schemas and layout. The checklist stays pending owner review. The live CMS build and preview are checked by CI/Vercel; no production content is changed during testing.
 
 - [ ] Correct detail routes for newly published, removed and republished items; test unknown slugs and BG/EN routes.
 - [ ] Align ISR and CMS caching/published-content selection.

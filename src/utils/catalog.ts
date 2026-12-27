@@ -1,0 +1,115 @@
+import type { GetStaticPropsResult } from 'next';
+import type { SanityImage } from '@/types/image';
+import type { CmsImage, CmsProduct, Product } from '@/types/product';
+import { getLocalizedText, supportedLocales, type Locale } from '../types/locale.ts';
+
+export const GALLERY_REVALIDATE_SECONDS = 60;
+
+// Sanity image IDs contain the dimensions and extension used by the URL builder.
+function isUsableImage(image: CmsImage | null | undefined): image is SanityImage {
+  const ref = image?.asset?._ref;
+  return (
+    typeof ref === 'string' &&
+    /^image-[^-]+-\d+x\d+-[a-zA-Z0-9]+$/.test(ref) &&
+    Boolean(image?.asset?.url)
+  );
+}
+
+function isUsableSlug(value: string | null | undefined): value is string {
+  return Boolean(
+    value && value.trim() === value && value !== '.' && value !== '..' && !/[\s/?#\\]/.test(value)
+  );
+}
+
+export function eligibleProducts(documents: CmsProduct[]): Product[] {
+  const products: Product[] = [];
+  const slugs = new Set<string>();
+
+  for (const document of documents) {
+    const slug = document.slug?.current;
+    const title = document.title;
+    const images = (document.images ?? []).filter(isUsableImage);
+    if (
+      !isUsableSlug(slug) ||
+      slugs.has(slug) ||
+      !title ||
+      !getLocalizedText(title, 'en') ||
+      !images.length
+    )
+      continue;
+
+    slugs.add(slug);
+    products.push({
+      ...document,
+      slug: { current: slug },
+      title,
+      images,
+      thumbnail: isUsableImage(document.thumbnail) ? document.thumbnail : null,
+    });
+  }
+
+  return products;
+}
+
+export function getProductTitle(product: Product, locale: Locale) {
+  return getLocalizedText(product.title, locale) ?? product.slug.current;
+}
+
+export function getProductPath(product: Product) {
+  return `/gallery/${encodeURIComponent(product.slug.current)}`;
+}
+
+export function getCategoryKey(product: Product) {
+  const category = product.category;
+  return category && getLocalizedText(category.title, 'en') ? category._id : undefined;
+}
+
+export function getCategoryFilters(products: Product[], locale: Locale) {
+  const categories = new Map<string, string>();
+  for (const product of products) {
+    const key = getCategoryKey(product);
+    const label = getLocalizedText(product.category?.title, locale);
+    if (key && label) categories.set(key, label);
+  }
+  return categories;
+}
+
+export function getGalleryPaths(products: Product[]) {
+  return {
+    paths: products.flatMap(({ slug }) =>
+      supportedLocales.map((locale) => ({ params: { slug: slug.current }, locale }))
+    ),
+    fallback: 'blocking' as const,
+  };
+}
+
+export type ProductPageProps = {
+  product: Product;
+  previous: Product | null;
+  next: Product | null;
+  related: Product[];
+};
+
+export function getProductPage(
+  products: Product[],
+  slug: unknown
+): GetStaticPropsResult<ProductPageProps> {
+  const index = products.findIndex((product) => product.slug.current === slug);
+  if (index === -1) return { notFound: true, revalidate: GALLERY_REVALIDATE_SECONDS };
+
+  const product = products[index];
+  const category = getCategoryKey(product);
+  return {
+    props: {
+      product,
+      previous: products[index - 1] ?? null,
+      next: products[index + 1] ?? null,
+      related: category
+        ? products
+            .filter((piece) => piece._id !== product._id && getCategoryKey(piece) === category)
+            .slice(0, 3)
+        : [],
+    },
+    revalidate: GALLERY_REVALIDATE_SECONDS,
+  };
+}

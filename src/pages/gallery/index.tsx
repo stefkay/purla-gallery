@@ -1,39 +1,31 @@
-import { Product } from '@/interfaces/product';
-import { sanityClient } from '@/sanity/lib/client';
+import type { Product } from '@/types/product';
+import { fetchGalleryProducts } from '@/sanity/lib/catalog';
+import { GALLERY_REVALIDATE_SECONDS, getCategoryFilters, getCategoryKey, getProductPath, getProductTitle } from '@/utils/catalog';
 import { useRouter } from 'next/router';
-import { isLocale, useTranslation } from '@/utils/translation';
-import { Locale } from '@/types/locale';
+import { useTranslation } from '@/utils/translation';
+import { getLocale, getLocalizedText } from '@/types/locale';
 import ProductCard from '@/components/ProductCard';
-import { productsQuery } from '@/sanity/lib/queries';
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { urlFor } from '@/sanity/lib/imageUrl';
 
 export async function getStaticProps() {
-  const products: Product[] = await sanityClient.fetch(productsQuery);
-  return { props: { products }, revalidate: 60 };
+  const products = await fetchGalleryProducts();
+  return { props: { products }, revalidate: GALLERY_REVALIDATE_SECONDS };
 }
 
 const Gallery = ({ products }: { products: Product[] }) => {
   const router = useRouter();
-  const rawLocale = router.locale ?? 'en';
-  const locale: Locale = isLocale(rawLocale) ? rawLocale : 'en';
+  const locale = getLocale(router.locale);
   const t = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [view, setView] = useState<'grid' | 'list'>('grid');
-  const categoryKey = (product: Product) =>
-    product.category?.slug?.current || product.category?.title?.en;
-  const categories = Array.from(
-    new Map(
-      products.flatMap((product) => {
-        const key = categoryKey(product);
-        return key ? [[key, product.category] as const] : [];
-      })
-    ).entries()
-  );
+  const categories = getCategoryFilters(products, locale);
+  const activeCategory = selectedCategory && categories.has(selectedCategory) ? selectedCategory : null;
+  const filters: [string | null, string][] = [[null, t.allPieces], ...categories.entries()];
   const filteredProducts = products.filter(
-    (product) => !selectedCategory || categoryKey(product) === selectedCategory
+    (product) => !activeCategory || getCategoryKey(product) === activeCategory
   );
 
   return (
@@ -43,19 +35,13 @@ const Gallery = ({ products }: { products: Product[] }) => {
       </div>
       <div className="gallery-toolbar">
         <div role="group" aria-label={t.galleryFilters} className="gallery-filters">
-          {[
-            [null, t.allPieces],
-            ...categories.map(([key, category]) => [
-              key,
-              category.title[locale] || category.title.en,
-            ]),
-          ].map(([key, label]) => (
+          {filters.map(([key, label]) => (
             <button
               key={key || 'all'}
               type="button"
-              aria-pressed={selectedCategory === key}
+              aria-pressed={activeCategory === key}
               onClick={() => setSelectedCategory(key)}
-              className={`gallery-filter-button ${selectedCategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
+              className={`gallery-filter-button ${activeCategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
             >
               {label}
             </button>
@@ -79,7 +65,7 @@ const Gallery = ({ products }: { products: Product[] }) => {
         {filteredProducts.length} {t.pieceCount}
       </p>
       <div
-        key={`${view}-${selectedCategory}`}
+        key={`${view}-${activeCategory}`}
         className={
           view === 'grid'
             ? 'gallery-results gallery-grid'
@@ -97,14 +83,14 @@ const Gallery = ({ products }: { products: Product[] }) => {
           ) : (
             <Link
               key={product._id}
-              href={`/gallery/${product.slug.current}`}
+              href={getProductPath(product)}
               className="group gallery-index-row"
             >
               <div className="gallery-index-image">
                 {product.images?.[0] && (
                   <Image
                     src={urlFor(product.images[0]).width(240).height(300).url()}
-                    alt={product.images[0].alt || product.title[locale] || product.title.en}
+                    alt={product.images[0].alt || getProductTitle(product, locale)}
                     fill
                     sizes="96px"
                     className="gallery-index-photo"
@@ -112,9 +98,9 @@ const Gallery = ({ products }: { products: Product[] }) => {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="gallery-index-title">{product.title[locale] || product.title.en}</h2>
+                <h2 className="gallery-index-title">{getProductTitle(product, locale)}</h2>
                 <p className="piece-materials">
-                  {product.category?.title?.[locale] || product.category?.title?.en}
+                  {getLocalizedText(product.category?.title, locale)}
                 </p>
                 {product.materials?.length ? (
                   <p className="mt-2 text-xs text-text-secondary">

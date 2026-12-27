@@ -1,72 +1,31 @@
-import { sanityClient } from '@/sanity/lib/client';
+import { fetchGalleryProducts } from '@/sanity/lib/catalog';
+import { getGalleryPaths, getProductPage, getProductPath, getProductTitle, type ProductPageProps } from '@/utils/catalog';
 import { urlFor } from '@/sanity/lib/imageUrl';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Locale } from '@/types/locale';
+import { getLocale, getLocalizedText } from '@/types/locale';
 import { GetStaticPaths, GetStaticProps } from 'next';
 import ProductSEO from '@/components/ProductSEO';
 import { useRouter } from 'next/router';
-import { isLocale, useTranslation } from '@/utils/translation';
-import { Product } from '@/interfaces/product';
-import { productQuery, pathsQuery, homeProductsQuery } from '@/sanity/lib/queries';
+import { useTranslation } from '@/utils/translation';
 import ProductCard from '@/components/ProductCard';
 import ImageLightbox from '@/components/ImageLightbox';
 
-type Props = {
-  product: Product;
-  locale: Locale;
-  previous: Product | null;
-  next: Product | null;
-  related: Product[];
-};
-
 export const getStaticPaths: GetStaticPaths = async () => {
-  const slugs: { slug: { current: string } }[] = await sanityClient.fetch(pathsQuery);
-
-  return {
-    paths: slugs.flatMap(({ slug }) => [
-      { params: { slug: slug.current }, locale: 'en' },
-      { params: { slug: slug.current }, locale: 'bg' },
-    ]),
-    fallback: false,
-  };
+  return getGalleryPaths(await fetchGalleryProducts());
 };
 
-export const getStaticProps: GetStaticProps = async ({ params, locale }) => {
-  const { slug } = params as { slug: string };
-  const product: Product = await sanityClient.fetch(productQuery, { slug });
-  if (!product) return { notFound: true };
-  const pieces: Product[] = await sanityClient.fetch(homeProductsQuery);
-  const index = pieces.findIndex((piece) => piece._id === product._id);
-  const categorySlug = product.category?.slug?.current;
-  const related = categorySlug
-    ? pieces
-        .filter(
-          (piece) => piece._id !== product._id && piece.category?.slug?.current === categorySlug
-        )
-        .slice(0, 3)
-    : [];
-
-  return {
-    props: {
-      product,
-      locale,
-      previous: index > 0 ? pieces[index - 1] : null,
-      next: index >= 0 && index < pieces.length - 1 ? pieces[index + 1] : null,
-      related,
-    },
-    revalidate: 60,
-  };
+export const getStaticProps: GetStaticProps<ProductPageProps> = async ({ params }) => {
+  return getProductPage(await fetchGalleryProducts(), params?.slug);
 };
 
-export default function ProductPage({ product, previous, next, related }: Props) {
+export default function ProductPage({ product, previous, next, related }: ProductPageProps) {
   const router = useRouter();
-  const rawLocale = router.locale ?? 'en';
-  const locale: Locale = isLocale(rawLocale) ? rawLocale : 'en';
+  const locale = getLocale(router.locale);
   const t = useTranslation();
-  const title = product.title[locale];
-  const description = product.description?.[locale];
-  const category = product.category?.title?.[locale];
+  const title = getProductTitle(product, locale);
+  const description = getLocalizedText(product.description, locale);
+  const category = getLocalizedText(product.category?.title, locale);
   const image = product.images?.[0];
   const metadata = [
     product.size ? `${t.size}: ${product.size}` : null,
@@ -103,7 +62,7 @@ export default function ProductPage({ product, previous, next, related }: Props)
 
           <div className="detail-information">
             <div>
-              <p className="eyebrow mb-5">{product.productNumber}</p>
+              {product.productNumber && <p className="eyebrow mb-5">{product.productNumber}</p>}
               <h1 className="detail-title">{title}</h1>
               {description && <p className="detail-description">{description}</p>}
             </div>
@@ -126,26 +85,26 @@ export default function ProductPage({ product, previous, next, related }: Props)
               <h2 id="image-story-title" className="section-title">
                 {t.gallery}
               </h2>
-              <p className="detail-story-hint">Select an image to view it full screen.</p>
+              <p className="detail-story-hint">{t.imageStoryHint}</p>
             </div>
-            <ImageLightbox images={product.images} title={title} />
+            <ImageLightbox key={product._id} images={product.images} title={title} />
           </section>
         )}
         {(previous || next) && (
           <nav aria-label={t.pieceNavigation} className="detail-navigation">
             <div>
               {previous && (
-                <Link href={`/gallery/${previous.slug.current}`} className="detail-navigation-link">
+                <Link href={getProductPath(previous)} className="detail-navigation-link">
                   <span className="eyebrow">← {t.previousPiece}</span>
-                  <span>{previous.title[locale] || previous.title.en}</span>
+                  <span>{getProductTitle(previous, locale)}</span>
                 </Link>
               )}
             </div>
             <div className="text-right">
               {next && (
-                <Link href={`/gallery/${next.slug.current}`} className="detail-navigation-link">
+                <Link href={getProductPath(next)} className="detail-navigation-link">
                   <span className="eyebrow">{t.nextPiece} →</span>
-                  <span>{next.title[locale] || next.title.en}</span>
+                  <span>{getProductTitle(next, locale)}</span>
                 </Link>
               )}
             </div>

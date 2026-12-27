@@ -19,13 +19,6 @@ class MyDocument extends Document {
             rel="stylesheet"
           />
 
-          {/* Open Graph / SEO Social Sharing */}
-          <meta property="og:title" content="Purla - Handmade Accessories" />
-          <meta
-            property="og:description"
-            content="Explore handcrafted leather jewelry by Purla."
-          />
-          {/*<meta property="og:url" content="https://purla-gallery.com"/>*/}
           <meta name="twitter:card" content="summary_large_image" />
         </Head>
         <body>

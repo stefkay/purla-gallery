@@ -11,10 +11,11 @@ const imageFields = /* groq */ `
   }
 `;
 
+// One stable, published catalog for all public gallery routes. The shared
+// eligibility check also handles incomplete legacy documents and image refs.
 export const productsQuery = /* groq */ `
- *[_type == "product"]{
+  *[_type == "product" && defined(slug.current)] | order(_createdAt desc, _id asc) {
     _id,
-    name,
     slug,
     productNumber,
     title,
@@ -26,45 +27,8 @@ export const productsQuery = /* groq */ `
     materials,
     availability,
     tags,
-    category->{
-      title,
-      slug
-    },
-    images[]{${imageFields}}
+    category->{_id, title, slug},
+    images[]{${imageFields}},
+    thumbnail{${imageFields}}
   }
 `;
-
-export const productQuery = `
-    *[_type == "product" && slug.current == $slug][0]{
-      _id,
-      slug,
-      title,
-      description,
-      metaTitle,
-      metaDescription,
-      price,
-      size,
-      productNumber,
-      availability,
-      images[]{${imageFields}},
-      thumbnail{${imageFields}},
-      materials,
-      tags,
-      category->{
-        title,
-        slug
-      }
-    }
-  `;
-
-// Stable selection until explicit editorial curation is added to the CMS.
-export const homeProductsQuery = productsQuery.replace(
-  '*[_type == "product"]',
-  '*[_type == "product" && defined(slug.current)] | order(_createdAt desc, _id asc)',
-);
-
-export const pathsQuery = `
-    *[_type == "product" && defined(slug.current)][]{
-      slug
-    }
-  `;

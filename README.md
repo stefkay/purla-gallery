@@ -30,6 +30,7 @@ In `.env.local`, configure the Sanity project ID and dataset used by your galler
 yarn dev           # http://localhost:3000
 yarn lint
 yarn typecheck
+yarn test          # focused catalog regression tests; no CMS connection needed
 yarn build
 yarn start         # serve the production build
 ```
@@ -52,7 +53,7 @@ Use the Studio to manage content. The root application does not embed a Studio r
 
 - Deploy the gallery to Vercel using Node.js 24, the root Yarn lockfile and `yarn build`. Provide the same public Sanity environment variables in the build environment. The image optimizer accepts images only from that project's dataset.
 - The independent Studio can be deployed separately using `yarn --cwd studio deploy` after maintainer approval. Its schema and deployment configuration are not part of the gallery build.
-- The **Web checks** PR workflow installs the root lockfile, lints, typechecks and builds using the public Sanity identifiers from `studio/sanity.config.ts`. PR checks are read-only and must not require private deployment or CMS credentials. The **Studio checks** workflow independently installs, lints, typechecks and builds `studio/` when its files or runtime/workflow configuration change. Its build sets `PURLA_STUDIO_CHECK_BUILD=1` only for the CI bundle so that it checks the locked runtime without CDN auto-updates. Normal development and deployment keep the existing auto-update default; CI never deploys Studio.
+- The **Web checks** PR workflow installs the root lockfile, lints, typechecks, runs regression tests and builds using the public Sanity identifiers from `studio/sanity.config.ts`. PR checks are read-only and must not require private deployment or CMS credentials. The **Studio checks** workflow independently installs, lints, typechecks and builds `studio/` when its files or runtime/workflow configuration change. Its build sets `PURLA_STUDIO_CHECK_BUILD=1` only for the CI bundle so that it checks the locked runtime without CDN auto-updates. Normal development and deployment keep the existing auto-update default; CI never deploys Studio.
 
 Dependabot checks the root package, `studio/` and GitHub Actions weekly and opens reviewable version-update PRs, grouping closely coupled dependencies such as Next.js/its ESLint config, React/React DOM, and Sanity/Vision. Review compatibility and security advisories before merging; no automatic merging is configured.
 

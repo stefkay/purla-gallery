@@ -6,5 +6,6 @@ export const sanityClient = createClient({
   projectId,
   dataset,
   apiVersion,
-  useCdn: true, // Set to false if statically generating pages, using ISR or tag-based revalidation
+  perspective: 'published',
+  useCdn: false, // Next.js ISR caches rendered pages; regeneration needs fresh content.
 });

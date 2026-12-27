@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from '@/utils/translation';
 import { urlFor } from '@/sanity/lib/imageUrl';
 
 import { SanityImage } from '@/types/image';
@@ -10,21 +11,23 @@ type ImageLightboxProps = {
 };
 
 export default function ImageLightbox({ images, title }: ImageLightboxProps) {
+  const t = useTranslation();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const isOpen = activeIndex !== null;
+  const activeImage = activeIndex === null ? undefined : images[activeIndex];
+  const isOpen = Boolean(activeImage);
 
   const close = useCallback(() => setActiveIndex(null), []);
   const showPrevious = useCallback(() => {
     setActiveIndex((index) =>
-      index === null ? null : (index - 1 + images.length) % images.length
+      index === null || !images.length ? null : (index - 1 + images.length) % images.length
     );
   }, [images.length]);
   const showNext = useCallback(() => {
-    setActiveIndex((index) => (index === null ? null : (index + 1) % images.length));
+    setActiveIndex((index) => (index === null || !images.length ? null : (index + 1) % images.length));
   }, [images.length]);
 
   useEffect(() => {
@@ -74,7 +77,7 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
               triggerRef.current = event.currentTarget;
               setActiveIndex(index);
             }}
-            aria-label={`Open image ${index + 1} of ${images.length}`}
+            aria-label={`${t.openImage} ${index + 1} / ${images.length}`}
           >
             <Image
               src={urlFor(image).width(1100).height(1400).url()}
@@ -87,13 +90,13 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
         ))}
       </div>
 
-      {activeIndex !== null && (
+      {activeIndex !== null && activeImage && (
         <div
           ref={dialogRef}
           className="lightbox-dialog"
           role="dialog"
           aria-modal="true"
-          aria-label={`${title} image viewer`}
+          aria-label={`${title} — ${t.imageViewer}`}
           onTouchStart={(event) => {
             if (event.touches.length === 1)
               touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
@@ -119,7 +122,7 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
             type="button"
             onClick={close}
             className="lightbox-close"
-            aria-label="Close image viewer"
+            aria-label={t.closeImageViewer}
           >
             <span className="text-2xl leading-none">×</span>
           </button>
@@ -128,14 +131,14 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
             type="button"
             onClick={showPrevious}
             className="lightbox-previous"
-            aria-label="Previous image"
+            aria-label={t.previousImage}
           >
             <span className="text-3xl leading-none">←</span>
           </button>
 
           <Image
-            src={urlFor(images[activeIndex]).width(1800).fit('max').url()}
-            alt={images[activeIndex].alt || title}
+            src={urlFor(activeImage).width(1800).fit('max').url()}
+            alt={activeImage.alt || title}
             width={1800}
             height={1800}
             sizes="90vw"
@@ -146,7 +149,7 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
             type="button"
             onClick={showNext}
             className="lightbox-next"
-            aria-label="Next image"
+            aria-label={t.nextImage}
           >
             <span className="text-3xl leading-none">→</span>
           </button>
