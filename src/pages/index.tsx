@@ -1,26 +1,26 @@
-import { isLocale, useTranslation } from '@/utils/translation';
+import { useTranslation } from '@/utils/translation';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Image from 'next/image';
 import Head from 'next/head';
-import { Product } from '@/interfaces/product';
-import { sanityClient } from '@/sanity/lib/client';
-import { homeProductsQuery } from '@/sanity/lib/queries';
+import type { Product } from '@/types/product';
+import { getLocale } from '@/types/locale';
+import { fetchGalleryProducts } from '@/sanity/lib/catalog';
+import { GALLERY_REVALIDATE_SECONDS, getProductPath, getProductTitle } from '@/utils/catalog';
 import { urlFor } from '@/sanity/lib/imageUrl';
 
 export async function getStaticProps() {
-  const products: Product[] = await sanityClient.fetch(homeProductsQuery);
-  return { props: { products }, revalidate: 60 };
+  const products = await fetchGalleryProducts();
+  return { props: { products }, revalidate: GALLERY_REVALIDATE_SECONDS };
 }
 
 export default function Home({ products }: { products: Product[] }) {
   const t = useTranslation();
   const { locale: rawLocale } = useRouter();
-  const locale = isLocale(rawLocale || '') ? (rawLocale as 'en' | 'bg') : 'en';
-  const pieces = products.filter((piece) => piece.slug?.current && piece.images?.length);
-  const hero = pieces[0];
-  const featured = pieces.slice(1, 4);
-  const title = (piece: Product) => piece.title[locale] || piece.title.en;
+  const locale = getLocale(rawLocale);
+  const hero = products[0];
+  const featured = products.slice(1, 4);
+  const title = (piece: Product) => getProductTitle(piece, locale);
   return (
     <div className="home-page">
       <Head>
@@ -36,7 +36,7 @@ export default function Home({ products }: { products: Product[] }) {
         </div>
         {hero && (
           <Link
-            href={`/gallery/${hero.slug.current}`}
+            href={getProductPath(hero)}
             className="group home-hero-image"
             aria-label={title(hero)}
           >
@@ -66,7 +66,7 @@ export default function Home({ products }: { products: Product[] }) {
             {featured.map((piece, index) => (
               <Link
                 key={piece._id}
-                href={`/gallery/${piece.slug.current}`}
+                href={getProductPath(piece)}
                 className={`group home-feature-link ${[
                   'home-feature-primary',
                   'home-feature-secondary',

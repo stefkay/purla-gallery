@@ -13,7 +13,7 @@ type AppHeaderProps = {
 
 export default function AppHeader({ className = '' }: AppHeaderProps) {
   const t = useTranslation();
-  const { pathname, locale } = useRouter();
+  const { pathname } = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const menuPanel = useRef<HTMLDivElement>(null);
@@ -67,7 +67,7 @@ export default function AppHeader({ className = '' }: AppHeaderProps) {
   return (
     <header className={`site-header ${className}`}>
       <a href="#main-content" className="skip-link">
-        {locale === 'bg' ? 'Към съдържанието' : 'Skip to content'}
+        {t.skipToContent}
       </a>
       <AnnouncementBar />
       <div className="header-inner">
@@ -75,7 +75,7 @@ export default function AppHeader({ className = '' }: AppHeaderProps) {
           <Logo />
         </Link>
 
-        <nav aria-label="Primary navigation" className="header-nav">
+        <nav aria-label={t.primaryNav} className="header-nav">
           <Link
             href="/"
             aria-current={pathname === '/' ? 'page' : undefined}
@@ -103,18 +103,18 @@ export default function AppHeader({ className = '' }: AppHeaderProps) {
           type="button"
           aria-controls="mobile-menu"
           aria-expanded={isMenuOpen}
-          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-label={isMenuOpen ? t.closeMenu : t.openMenu}
           className="menu-toggle"
           onClick={() => setIsMenuOpen((open) => !open)}
         >
-          <span className="sr-only">{isMenuOpen ? 'Close menu' : 'Open menu'}</span>
+          <span className="sr-only">{isMenuOpen ? t.closeMenu : t.openMenu}</span>
           <span className={`menu-line ${isMenuOpen ? 'rotate-45' : '-translate-y-1.5'}`} />
           <span className={`menu-line ${isMenuOpen ? '-rotate-45' : 'translate-y-1.5'}`} />
         </button>
 
         {isMenuOpen && (
           <div ref={menuPanel} id="mobile-menu" className="mobile-menu">
-            <nav aria-label="Mobile navigation" className="mobile-menu-nav">
+            <nav aria-label={t.mobileNav} className="mobile-menu-nav">
               <Link href="/" onClick={closeMenu} className="mobile-menu-link">
                 {t.home}
               </Link>

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import { LocalizedString } from '@/types/locale';
+import { getLocale, getLocalizedText, type LocalizedString } from '@/types/locale';
 
 type Announcement = {
   enabled?: boolean;
-  message?: Partial<LocalizedString>;
-  linkText?: Partial<LocalizedString>;
+  message?: LocalizedString | null;
+  linkText?: LocalizedString | null;
   linkUrl?: string;
   startDate?: string;
   endDate?: string;
@@ -40,8 +40,8 @@ export default function AnnouncementBar() {
       clearInterval(clock);
     };
   }, []);
-  const language = locale === 'bg' ? 'bg' : 'en';
-  const message = announcement?.message?.[language]?.trim();
+  const language = getLocale(locale);
+  const message = getLocalizedText(announcement?.message, language);
   if (!announcement?.enabled || !message || !now) return null;
   const start = announcement.startDate ? Date.parse(announcement.startDate) : -Infinity;
   const end = announcement.endDate ? Date.parse(announcement.endDate) : Infinity;
@@ -51,12 +51,13 @@ export default function AnnouncementBar() {
     url && (/^https?:\/\//i.test(url) || /^\/(?!\/|\\)/.test(url)) && !/[\\\u0000-\u0020]/.test(url)
       ? url
       : null;
+  const linkText = getLocalizedText(announcement.linkText, language);
   return (
     <aside className="announcement-bar">
       {message}
-      {safeUrl && announcement.linkText?.[language]?.trim() && (
+      {safeUrl && linkText && (
         <a href={safeUrl} className="announcement-link">
-          {announcement.linkText[language]}
+          {linkText}
         </a>
       )}
     </aside>
