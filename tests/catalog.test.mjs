@@ -4,6 +4,7 @@ import { getLocale, getLocalizedText } from '../src/types/locale.ts';
 import {
   eligibleProducts,
   getCategoryFilters,
+  getGallerySelection,
   getGalleryPaths,
   getProductPage,
   getProductPath,
@@ -84,7 +85,7 @@ test('navigation and related pieces only use eligible items and stable category 
     document('first'),
     document('invalid', { images: [] }),
     document('second', { category: { ...category, slug: null } }),
-    document('outside', { category: { _id: 'furniture', title: { bg: 'Мебели' } } }),
+    document('outside', { category: { _id: 'furniture', title: { bg: 'Мебели' }, sortOrder: 20 } }),
     document('uncategorized', { category: null }),
   ]);
   const { props } = getProductPage(products, 'second');
@@ -124,4 +125,92 @@ test('locale helpers handle missing, whitespace-only and alternate language valu
     getProductPath(eligibleProducts([document('обеци')])[0]),
     '/gallery/%D0%BE%D0%B1%D0%B5%D1%86%D0%B8'
   );
+});
+
+test('category filters follow editor order in either language, not newest product order', () => {
+  const furniture = { _id: 'furniture', title: { en: 'Furniture', bg: 'Мебели' }, sortOrder: 20 };
+  const accessories = {
+    _id: 'accessories',
+    title: { en: 'Accessories', bg: 'Аксесоари' },
+    sortOrder: 30,
+  };
+  const products = eligibleProducts([
+    document('new-accessory', { category: accessories }),
+    document('new-furniture', { category: furniture }),
+    document('earrings'),
+    document('old-accessory', { category: accessories }),
+  ]);
+
+  assert.deepEqual(
+    [...getCategoryFilters(products, 'en')],
+    [
+      ['jewelry', 'Jewelry'],
+      ['furniture', 'Furniture'],
+      ['accessories', 'Accessories'],
+    ]
+  );
+  assert.deepEqual(
+    [...getCategoryFilters(products, 'bg')],
+    [
+      ['jewelry', 'Бижута'],
+      ['furniture', 'Мебели'],
+      ['accessories', 'Аксесоари'],
+    ]
+  );
+  // Product order remains the catalog order.
+  assert.deepEqual(getGallerySelection(products, 'en', null).filteredProducts, products);
+  const selected = getGallerySelection(products, 'bg', 'accessories');
+  assert.equal(selected.activeCategory, 'accessories');
+  assert.deepEqual(
+    selected.filteredProducts.map((p) => p._id),
+    ['new-accessory', 'old-accessory']
+  );
+});
+
+test('first eligible publication adds a filter; last unpublication removes it and clears stale selection', () => {
+  const furniture = { _id: 'furniture', title: { bg: 'Мебели' }, sortOrder: 20 };
+  const initial = eligibleProducts([
+    document('earrings'),
+    // A published piece with incomplete artwork does not make its category visible.
+    document('incomplete-furniture', { category: furniture, images: [] }),
+    // An unresolved category reference (e.g. draft-only category) has no filter.
+    document('uncategorized', { category: null }),
+  ]);
+  assert.deepEqual([...getCategoryFilters(initial, 'bg')], [['jewelry', 'Бижута']]);
+  const published = eligibleProducts([...initial, document('chair', { category: furniture })]);
+  assert.deepEqual(
+    [...getCategoryFilters(published, 'en')],
+    [
+      ['jewelry', 'Jewelry'],
+      ['furniture', 'Мебели'],
+    ]
+  );
+  assert.equal(getGallerySelection(published, 'bg', 'furniture').filteredProducts[0]._id, 'chair');
+
+  const afterUnpublish = published.filter((p) => p._id !== 'chair');
+  const stale = getGallerySelection(afterUnpublish, 'bg', 'furniture');
+  assert.equal(stale.activeCategory, null);
+  assert.deepEqual([...stale.categories.keys()], ['jewelry']);
+  assert.deepEqual(stale.filteredProducts, afterUnpublish);
+  const empty = getGallerySelection([], 'en', 'furniture');
+  assert.equal(empty.categories.size, 0);
+  assert.equal(empty.activeCategory, null);
+  assert.deepEqual(empty.filteredProducts, []);
+});
+
+test('legacy and invalid order values default to zero, with stable ID tie-break and missing titles excluded', () => {
+  const products = eligibleProducts([
+    document('third', { category: { _id: 'z', title: { en: 'Z' }, sortOrder: -1 } }),
+    document('second', { category: { _id: 'b', title: { bg: 'Б' }, sortOrder: 1.5 } }),
+    document('first', { category: { _id: 'a', title: { en: 'A' }, sortOrder: null } }),
+    document('invalid', {
+      category: { _id: 'hidden', title: { bg: ' ', en: null }, sortOrder: 0 },
+    }),
+    document('ordered', { category: { _id: 'ordered', title: { en: 'Ordered' }, sortOrder: 10 } }),
+  ]);
+  const expected = ['a', 'b', 'z', 'ordered'];
+  assert.deepEqual([...getCategoryFilters(products, 'en').keys()], expected);
+  assert.deepEqual([...getCategoryFilters([...products].reverse(), 'bg').keys()], expected);
+  // Missing category title never hides an otherwise eligible piece.
+  assert.equal(getGallerySelection(products, 'en', null).filteredProducts.length, 5);
 });

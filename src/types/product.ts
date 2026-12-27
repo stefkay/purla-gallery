@@ -4,6 +4,7 @@ import type { SanityImage } from '@/types/image';
 export type Category = {
   _id: string;
   title?: LocalizedString | null;
+  sortOrder?: number | null;
   slug?: { current?: string | null } | null;
 };
 

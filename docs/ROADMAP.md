@@ -2,7 +2,7 @@
 
 Goal: stabilize the existing gallery before expanding content and customer inquiries, with future commerce readiness and minimal complexity.
 
-Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability follow-up is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
+Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability PR #9 was merged. The dynamic categories follow-up is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
 
 ## Audit baseline
 
@@ -75,19 +75,21 @@ Acceptance: one authoritative Studio configuration, smaller dependency set, both
 
 ### 4. Gallery reliability and code consistency
 
-The reliability follow-up uses the existing Pages Router and ISR interval, a single published catalog projection/eligibility helper, and Node 24's built-in test runner (no new dependency). It preserves stored IDs, slugs, schemas and layout. The checklist stays pending owner review. The live CMS build and preview are checked by CI/Vercel; no production content is changed during testing.
+The reliability follow-up uses the existing Pages Router and ISR interval, a single published catalog projection/eligibility helper, and Node 24's built-in test runner (no new dependency). It preserves stored IDs, slugs, schemas and layout. PR #9 was merged after the Web checks and Vercel Preview succeeded. The fixture-based production ISR check passed for both languages (new path and 200→404→200 lifecycle); full visual review of actual artwork was not performed because the preview required Vercel authentication. No production content was changed during testing.
 
-- [ ] Correct detail routes for newly published, removed and republished items; test unknown slugs and BG/EN routes.
-- [ ] Align ISR and CMS caching/published-content selection.
-- [ ] Consolidate the shared types, fix optional values and locale fallbacks, and keep query logic consistent.
-- [ ] Remove proven-unused styling/token definitions; preserve current visual design and themes.
+- [x] Correct detail routes for newly published, removed and republished items; test unknown slugs and BG/EN routes.
+- [x] Align ISR and CMS caching/published-content selection.
+- [x] Consolidate the shared types, fix optional values and locale fallbacks, and keep query logic consistent.
+- [x] Remove proven-unused styling/token definitions; preserve current visual design and themes.
 - [ ] Check navigation, gallery filters, grid/index views, lightbox, announcement behavior, keyboard focus and mobile layout.
-- [ ] Add small, targeted regression tests for publishing/fallback and helpers; select the simplest suitable test approach rather than adding multiple frameworks.
-- [ ] Fix hardcoded UI strings in both languages and broken or incomplete SEO metadata that is found during review.
+- [x] Add small, targeted regression tests for publishing/fallback and helpers; select the simplest suitable test approach rather than adding multiple frameworks.
+- [x] Fix hardcoded UI strings in both languages and broken or incomplete SEO metadata that is found during review.
 
 Acceptance: no avoidable broken detail routes, missing-field crashes or obvious UI regressions; tests/checks and manual review results recorded.
 
 ### 5. Dynamic categories
+
+The existing flat Category document and Product reference are already extensible. This follow-up adds optional creation templates for Jewelry, Furniture and Accessories, bilingual Studio previews, optional gallery sort order and category-neutral public copy. Generic categories remain available; no existing IDs or slugs are changed. Categories are created/published by the maintainer only after reviewing the updated Studio. [Editor instructions](../studio/README.md#manage-gallery-categories). The phase checklist remains pending merge and content/visual review.
 
 - [ ] Review existing category references and add Jewelry, Furniture and Accessories support without changing existing slugs or IDs.
 - [ ] Reuse the current product-derived category filtering where practical. Add category hierarchy only if needed.

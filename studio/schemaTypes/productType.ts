@@ -112,6 +112,7 @@ export const productType = defineType({
     {
       name: 'category',
       title: 'Category',
+      description: 'Choose an existing category or create one in Studio. Only categories with published gallery pieces appear publicly.',
       type: 'reference',
       to: [{type: 'category'}],
       validation: (Rule) => Rule.required(),

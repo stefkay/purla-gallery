@@ -1,6 +1,11 @@
 import type { Product } from '@/types/product';
 import { fetchGalleryProducts } from '@/sanity/lib/catalog';
-import { GALLERY_REVALIDATE_SECONDS, getCategoryFilters, getCategoryKey, getProductPath, getProductTitle } from '@/utils/catalog';
+import {
+  GALLERY_REVALIDATE_SECONDS,
+  getGallerySelection,
+  getProductPath,
+  getProductTitle,
+} from '@/utils/catalog';
 import { useRouter } from 'next/router';
 import { useTranslation } from '@/utils/translation';
 import { getLocale, getLocalizedText } from '@/types/locale';
@@ -21,12 +26,12 @@ const Gallery = ({ products }: { products: Product[] }) => {
   const t = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [view, setView] = useState<'grid' | 'list'>('grid');
-  const categories = getCategoryFilters(products, locale);
-  const activeCategory = selectedCategory && categories.has(selectedCategory) ? selectedCategory : null;
-  const filters: [string | null, string][] = [[null, t.allPieces], ...categories.entries()];
-  const filteredProducts = products.filter(
-    (product) => !activeCategory || getCategoryKey(product) === activeCategory
+  const { categories, activeCategory, filteredProducts } = getGallerySelection(
+    products,
+    locale,
+    selectedCategory
   );
+  const filters: [string | null, string][] = [[null, t.allPieces], ...categories.entries()];
 
   return (
     <div className="gallery-page">
@@ -34,19 +39,21 @@ const Gallery = ({ products }: { products: Product[] }) => {
         <h1 className="mobile-menu-link sm:text-6xl">{t.gallery}</h1>
       </div>
       <div className="gallery-toolbar">
-        <div role="group" aria-label={t.galleryFilters} className="gallery-filters">
-          {filters.map(([key, label]) => (
-            <button
-              key={key || 'all'}
-              type="button"
-              aria-pressed={activeCategory === key}
-              onClick={() => setSelectedCategory(key)}
-              className={`gallery-filter-button ${activeCategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {!!categories.size && (
+          <div role="group" aria-label={t.galleryFilters} className="gallery-filters">
+            {filters.map(([key, label]) => (
+              <button
+                key={key === null ? 'all-pieces' : `category-${key}`}
+                type="button"
+                aria-pressed={activeCategory === key}
+                onClick={() => setSelectedCategory(key)}
+                className={`gallery-filter-button ${activeCategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <div role="group" aria-label={t.galleryView} className="gallery-view-toggle">
           {(['grid', 'list'] as const).map((mode) => (
             <button
@@ -62,7 +69,8 @@ const Gallery = ({ products }: { products: Product[] }) => {
         </div>
       </div>
       <p role="status" className="gallery-count">
-        {filteredProducts.length} {t.pieceCount}
+        {filteredProducts.length}{' '}
+        {filteredProducts.length === 1 ? t.pieceCountSingle : t.pieceCount}
       </p>
       <div
         key={`${view}-${activeCategory}`}

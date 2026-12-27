@@ -47,7 +47,7 @@ yarn --cwd studio typecheck
 yarn build:studio             # separate Studio build
 ```
 
-Use the Studio to manage content. The root application does not embed a Studio route. Do not run Studio deployment or mutate production records during code review.
+Use the Studio to manage content. The root application does not embed a Studio route. Do not run Studio deployment or mutate production records during code review. See the [category setup guide](studio/README.md#manage-gallery-categories) for adding Jewelry, Furniture, Accessories or a new category.
 
 ## Deployment
 
@@ -66,7 +66,6 @@ src/components/     Shared and page-oriented UI
 src/sanity/         Web client, queries and image helpers
 src/styles/         CSS tokens, base and component styles
 src/types/          Shared types
-src/interfaces/     Existing item interface
 studio/             Independent Sanity Studio and schema types
 docs/               Architecture and roadmap
 ```

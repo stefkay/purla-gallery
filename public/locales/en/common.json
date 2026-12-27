@@ -10,7 +10,8 @@
   "galleryFilters": "Filter by category",
   "galleryView": "Gallery view",
   "pieceCount": "pieces",
-  "noPieces": "No pieces in this category yet.",
+  "pieceCountSingle": "piece",
+  "noPieces": "No pieces to show yet.",
   "gallery": "Gallery",
   "subscribe": "Subscribe",
   "newItems": "New Items",
@@ -32,10 +33,10 @@
   "openMenu": "Open menu",
   "closeMenu": "Close menu",
   "rightsReserved": "All rights reserved.",
-  "portfolioCredit": "An independent jewelry portfolio",
+  "portfolioCredit": "An independent artisan portfolio",
   "switchToDark": "Switch to dark theme",
   "switchToLight": "Switch to light theme",
   "language": "Language",
-  "siteTitle": "Purla — Handmade jewelry",
-  "siteDescription": "Explore handcrafted leather jewelry by Purla."
+  "siteTitle": "Purla — Handmade jewelry & design",
+  "siteDescription": "Explore handcrafted leather jewelry and original designs by Purla."
 }
