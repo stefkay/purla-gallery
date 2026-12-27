@@ -1,0 +1,133 @@
+# Purla Gallery — roadmap
+
+Goal: stabilize the existing gallery before expanding content and customer inquiries, with future commerce readiness and minimal complexity.
+
+Status: proposed in the documentation PR. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
+
+## Audit baseline
+
+Source snapshot: [81cd82ba](https://github.com/stefkay/purla-gallery/commit/81cd82ba8906cc422244d9f2b1b76c432303a02b), reviewed 2026-12-27. The audit inspected 72 source/config/assets/lockfile files, queried npm metadata and ran Yarn Classic audit for both committed lockfiles.
+
+The advisory counts were deduplicated by advisory ID: 229 (7 critical, 109 high, 91 moderate, 22 low) in the root audit and 100 (1 critical, 65 high, 31 moderate, 3 low) in Studio. These are historical dependency-tree findings, not counts of exploitable public-site vulnerabilities; dev/tooling packages and transitive paths are included. 192 root findings had a dependency path through the old root `sanity` package. Rerun scans after each dependency cleanup and assess actual exposure. No exploitation was tested or demonstrated.
+
+The attempted frozen-lockfile install was stopped during dependency fetching; there is no verified baseline build, lint or typecheck result. Private Vercel/Sanity settings were not audited. Establish the baseline before claiming regressions have been prevented.
+
+### Findings and priorities
+
+| Priority | Finding | Evidence / remediation |
+| --- | --- | --- |
+| P0 | Framework security updates needed | Root Next.js 16.4.6 predates the December security release. Move to a patched compatible release; assess image optimization configuration. |
+| P1 | New item links may return 404 | `src/pages/gallery/[slug].tsx`: `fallback: false` while the gallery has ISR. Use blocking fallback with correct not-found revalidation and test both locales. |
+| P1 | Incompatible dependency range | `next-sanity@9.10.2` declares Next 14/15 peers, but root uses Next 16. Remove it if unnecessary, otherwise upgrade compatibly. Do not suppress peer conflicts. |
+| P1 | Duplicate CMS tooling | Root Sanity 3.88.2 versus Studio 6.24.0, root config and unused live integration. Establish the active entry point before removing root tooling. |
+| P1 | Missing quality gate | No test script or Actions workflow was present in the audited tree; baseline lint/types/build and add focused checks. |
+| P1 | Optional CMS values treated as required | `src/interfaces/product.ts` and `ProductSEO.tsx` can disagree with optional schema fields. Fix null/locale fallbacks. |
+| P1 | Structured data serialization | `ProductSEO.tsx` directly serializes CMS text into JSON-LD script; escape less-than characters and test generated output. |
+| P2 | Cache consistency | `src/sanity/lib/client.ts` uses CDN for ISR; fetch fresh published data at regeneration time. |
+| P2 | Styling/tooling duplication | Tailwind 3 with v4 PostCSS/merge packages; legacy TS palette alongside CSS tokens. Align versions and remove unused definitions after verification. |
+| P2 | Unused root dependencies | lodash, lucide-preact, sass, @portabletext/react, and root Studio packages appear unused in public UI. Validate imports/build before removal. |
+| P2 | Localization, build scripts and documentation | Hardcoded EN labels, outdated README runtime/setup and nested install scripts. Keep BG/EN consistent and installs reproducible. |
+
+P0 = urgent security/build blocker; P1 = important correctness/maintenance issue; P2 = useful improvement. Do not block features on optional polish that has no practical benefit.
+
+## Phases / proposed PRs
+
+### 1. Project foundation and documentation
+
+- [ ] Review and merge the documentation-only PR: AGENTS.md, architecture and roadmap.
+- [ ] Record any owner-approved adjustments in the same documents.
+
+Acceptance: only documentation changes; agreed priorities, scope boundaries and review workflow are recorded.
+
+### 2. Build baseline and security updates
+
+- [ ] Verify fresh installs from both committed lockfiles, baseline lint, TypeScript and builds; record failures.
+- [ ] Confirm Vercel and Studio runtime support; prefer a supported Node 24 LTS release and pin compatible Yarn Classic (1.22.22 candidate).
+- [ ] Prioritize the Next.js security release and compatible React/React DOM update, including matching eslint-config-next and regenerated lockfiles.
+- [ ] If the old CMS peers block the security upgrade, move only the necessary CMS cleanup forward or split into a prerequisite PR; do not force an incompatible install.
+- [ ] Document environment requirements and use reproducible frontend/Studio installs; review whether nested postinstall/build scripts are needed.
+- [ ] Add a minimal PR workflow for lint, typecheck, relevant tests as introduced, and frontend/Studio build where applicable; document required safe build configuration.
+- [ ] Add dependency monitoring (two package directories); review branch protection/required checks with the maintainer.
+- [ ] Address JSON-LD escaping and relevant image allowlist/security-header hardening within small, reviewable changes.
+
+Acceptance: compatible, patched framework; reproducible documented commands; meaningful PR checks; no intentional redesign, no production data writes. Report any remaining advisories and blocked checks. Do not postpone the security patch for nonessential tooling work.
+
+### 3. Sanity and dependency cleanup
+
+- [ ] Confirm whether the root Studio config and live integration are actually needed; if not, remove them and old root-only Studio dependencies.
+- [ ] Use the direct Sanity client/image URL builder when it meets current gallery requirements. Preserve published content, projections, image references and routes.
+- [ ] Upgrade Studio within a compatible supported line; assess v7 separately against compatibility, security and migration cost.
+- [ ] Remove proven-unused dependencies and files; keep UI/Studio dependencies required by actual usage.
+- [ ] Align Tailwind 3/PostCSS and merge utilities, update necessary package versions and lockfiles.
+- [ ] Rerun audits in both packages, compare results, and document remaining findings and mitigation.
+
+Acceptance: one authoritative Studio configuration, smaller dependency set, both applications build with compatible dependencies, unchanged content and UI. No automatic migration or deployment of Studio.
+
+### 4. Gallery reliability and code consistency
+
+- [ ] Correct detail routes for newly published, removed and republished items; test unknown slugs and BG/EN routes.
+- [ ] Align ISR and CMS caching/published-content selection.
+- [ ] Consolidate the shared types, fix optional values and locale fallbacks, and keep query logic consistent.
+- [ ] Remove proven-unused styling/token definitions; preserve current visual design and themes.
+- [ ] Check navigation, gallery filters, grid/index views, lightbox, announcement behavior, keyboard focus and mobile layout.
+- [ ] Add small, targeted regression tests for publishing/fallback and helpers; select the simplest suitable test approach rather than adding multiple frameworks.
+- [ ] Fix hardcoded UI strings in both languages and broken or incomplete SEO metadata that is found during review.
+
+Acceptance: no avoidable broken detail routes, missing-field crashes or obvious UI regressions; tests/checks and manual review results recorded.
+
+### 5. Dynamic categories
+
+- [ ] Review existing category references and add Jewelry, Furniture and Accessories support without changing existing slugs or IDs.
+- [ ] Reuse the current product-derived category filtering where practical. Add category hierarchy only if needed.
+- [ ] Show public categories only when they have an eligible published item. Empty/draft-only categories stay usable in Studio but hidden on the website; handle stale or invalid filter selections.
+- [ ] Verify first publication, last unpublication, category ordering and BG/EN labels.
+
+Acceptance: current jewelry gallery remains intact; other categories appear automatically only when populated. No empty public category pages.
+
+### 6. Secure inquiries and Contact
+
+- [ ] Add a clear, accessible item inquiry action from the detail page and a dedicated Contact page.
+- [ ] Reuse one submission path for general and item-specific inquiries. Resolve published item context server-side.
+- [ ] Agree on email delivery and abuse controls before adding services or subscriptions.
+- [ ] Implement bounded server-side validation, fixed server recipient, verified sender, safe rendering, shared/durable rate limiting, spam/bot protection, duplicate handling, accessible feedback and privacy guidance. Keep secrets server-side; no file upload or public CMS message storage by default.
+- [ ] Test malformed inputs, unknown/unpublished items, abuse limits, and provider errors without sending production messages unexpectedly.
+
+Acceptance: visitors can send an inquiry reliably and safely; no checkout, account system or paid service added without approval. External configuration documented and tested in a safe environment.
+
+### 7. Homepage content and launch readiness
+
+- [ ] Extend the current editorial homepage with selected pieces, craftsmanship/brand story and a contact invitation; use original content and hide optional empty sections.
+- [ ] Add minimal Sanity fields only for approved content needs; retain optional promotional banner and dynamic category visibility.
+- [ ] Verify image quality/optimization, SEO (including canonical URLs, language alternatives, sitemap/robots where appropriate), accessibility and mobile performance.
+- [ ] Review domain, hosting, email authentication, account security, backup and privacy requirements; agree on analytics only if needed.
+- [ ] Perform final production-readiness review with the owner before deployment.
+
+Acceptance: complete bilingual portfolio and inquiry experience; content is manageable from Sanity; no placeholder products or copy.
+
+## Dependency evaluation snapshot (2026-12-27)
+
+These are audit-time candidates, not an instruction to install indiscriminately. Recheck npm, release notes, peer dependencies and advisories immediately before editing. The actual dependency PR determines the final compatible versions.
+
+| Package | Audited locked version | Audit-time latest / candidate |
+| --- | --- | --- |
+| Next.js / eslint-config-next | 16.4.6 | 16.5.3 (matching, patched candidate) |
+| React / React DOM (root) | 19.0.0 | 19.3.1 |
+| Sanity / Vision (root) | 3.88.2 | Remove if confirmed unnecessary |
+| Sanity / Vision (Studio) | 6.24.0 | 6.28.2 compatible-major candidate; 7.1.0 latest, separately evaluate |
+| next-sanity | 9.10.2 | Remove if no required feature; 13.6.1 latest at audit |
+| @sanity/client | 6.29.0 | 8.18.0 candidate, check API compatibility |
+| @sanity/image-url | 1.1.0 | 2.2.0 candidate, check API compatibility |
+| Tailwind CSS | 3.4.1 | 3.4.19 (stay v3); 4.3.5 latest, defer major |
+| tailwind-merge | 3.2.0 | Remove if unused; 2.6.0 if needed with Tailwind 3 |
+| TypeScript (root) | 5.8.3 | 5.9.3 candidate; 7.1.2 latest not within current eslint-config-next peer range |
+| ESLint (root) | 9.26.0 | 9.39.5 candidate; evaluate v10 only when needed |
+| Prettier | 3.5.3 | 3.10.3 candidate |
+| Heroicons | 2.2.0 | 2.2.0 (keep) |
+
+References: [Next.js December 2026 security release](https://nextjs.org/blog/december-2026-security-release), [Next.js getStaticPaths](https://nextjs.org/docs/pages/api-reference/functions/get-static-paths), [Next.js JSON-LD](https://nextjs.org/docs/app/guides/json-ld), [Sanity client caching](https://www.sanity.io/docs/nextjs/configure-sanity-client-nextjs), [Sanity v6 to v7](https://www.sanity.io/docs/help/v6-to-v7), [Tailwind v4 upgrade guide](https://tailwindcss.com/docs/upgrade-guide), [tailwind-merge compatibility](https://github.com/dcastil/tailwind-merge), [Node.js release status](https://nodejs.org/en/about/previous-releases).
+
+## Future / not in scope now
+
+Direct purchases and shopping cart, pricing/currency model migration, checkout, payment, stock reservations, accounts, orders and delivery are deferred. Record the need for stable item identity and authoritative server-side transaction data, but do not implement commerce infrastructure now. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+App Router, Tailwind 4, a monorepo, a component-library framework and extensive test tooling are likewise deferred until a real benefit justifies the cost.

@@ -1,0 +1,107 @@
+# Purla Gallery — architecture
+
+Status: agreed direction; changes are implemented incrementally through reviewed PRs. This document distinguishes the audited baseline from the proposed target.
+
+## Product and constraints
+
+Purla is a small, independent artisan portfolio, initially focused on handcrafted leather earrings. Visitors explore work through an editorial homepage, gallery and detail pages. The site should support inquiries about pieces and general contact, with furniture and home accessories added when content exists. It is not currently an e-commerce application.
+
+Keep the monochrome editorial interface, full-width imagery, BG/EN localization, light/dark themes and optional promotional announcement bar. The photographs remain the focal point. Do not add a shopping interface before the owner requests sales functionality.
+
+## Baseline (audit, 2026-12-27)
+
+- Next.js Pages Router, React, TypeScript, Tailwind CSS and CSS variables.
+- Routes: home, gallery, gallery item detail, and a read-only announcement API. Shared layout through the existing Pages Router conventions.
+- Sanity Content Lake for products, categories, localized content, images and site settings. The separate Studio in `studio/` owns the content schemas.
+- Two independently managed Yarn packages and lockfiles. The root currently invokes Studio installation/build via scripts.
+- Static generation and ISR (60 seconds) for the public gallery. Detail paths are currently generated with `fallback: false`, which can leave new items without a working page until redeployment.
+- Duplicated root/Studio configuration and incompatible versions of Sanity-related dependencies are present; see the [roadmap](ROADMAP.md).
+
+The production host is Vercel. Private hosting/CMS configuration and a successful production build were not verified in the audit.
+
+## Target architecture — minimal changes
+
+```text
+Visitor
+  |
+  v
+Next.js (Pages Router, Vercel)
+  |                |
+  | public reads   | future server-side inquiry endpoint
+  v                v
+Sanity Content     Transactional email provider (future)
+Lake + image CDN
+  ^
+  | authenticated editing
+Sanity Studio (separate app)
+```
+
+Retain Pages Router and the existing deployment architecture. There is no demonstrated need for App Router, workspaces/monorepo tooling, a custom backend or additional state management.
+
+### Repository responsibilities
+
+```text
+src/
+  pages/              Routes, server-side data fetching and API routes
+  components/         Shared and page-oriented UI, small reusable UI primitives
+  hooks/              Reusable React hooks
+  sanity/             Client configuration, GROQ queries and image helpers
+  styles/             Theme tokens, base styles and named component recipes
+  types/              Shared TypeScript types (consolidate interfaces here)
+  utils/              Small, general-purpose helpers
+public/locales/       BG/EN UI translations
+studio/schemaTypes/   Authoritative Sanity content schemas
+tests/                Focused regression tests when introduced
+docs/                 Architecture and roadmap
+```
+
+The proposed structure is intentionally close to today's code. Move files only when it improves consistency; do not pre-create empty directories or speculative features.
+
+### CMS and data flow
+
+- Keep Sanity as the source of truth for editorial content and published item information. Preserve IDs, document types, slugs and existing content.
+- Confirm that the root Studio entry points are unused before removing them. Keep one authoritative Studio configuration and schema set; do not remove the independently deployed Studio.
+- Prefer direct `@sanity/client` and `@sanity/image-url` for current read-only gallery needs if the existing next-sanity integration has no other required use.
+- Use shared, parameterized GROQ projections and accurate TS models. Handle missing descriptions, category references, images and translations gracefully.
+- Derive public categories from the same eligible published items used by the gallery. Draft-only and empty categories remain editable in Studio but must not appear in public filters or navigation. Hide empty category sections.
+- Keep ISR and use fresh CMS reads when regenerating. Correct detail fallback behavior and test new, removed and republished items (including cached 404s). No extra cache service is necessary at present.
+- Keep the promotional banner optional and respect its enabled state, dates and safe links. Inactive banners must leave no empty space.
+- Keep future homepage section configuration small and explicit; avoid a generic page builder. Use existing data and real photos, not fabricated content.
+
+### Styling and presentation
+
+- `theme.css` is the authoritative CSS token source; preserve the active palette and typography.
+- `globals.css` owns base styles and accessibility/reduced-motion defaults.
+- `components.css` contains named, reusable Tailwind/CSS recipes to avoid repeated long class lists; keep short utilities when appropriate.
+- `tailwind.config.ts` maps Tailwind to the current token system. Remove proven-unused legacy token definitions, not active styles.
+- Keep Tailwind 3 for now with compatible tooling. Treat Tailwind 4 as a separate visual-regression-tested decision.
+- Continue using the existing image optimization, semantic HTML and responsive layouts. Use locale-specific fallbacks and metadata, not language-specific assumptions about currencies.
+
+### Security and operational guardrails
+
+- Use public read access for public content only; keep any privileged tokens server-side. Production editing remains authenticated in Studio.
+- Keep the image optimizer limited to the required Sanity project/dataset where practical. Validate CMS-provided links and safely serialize structured SEO data.
+- Inspect security headers and deployment settings; avoid blanket policies that break Studio or the public gallery.
+- Pin a supported runtime/package manager after compatibility checks. Keep installs reproducible using version-controlled lockfiles.
+- Keep lint, type checking, relevant tests and builds as simple PR checks. Review production changes and secrets separately.
+- Back up original artwork and CMS content before any approved migration. Do not change production data during routine code review.
+- Future inquiries: one shared server-side submission flow for general and item-specific inquiries. Resolve item identity from a validated ID/slug on the server, require an eligible published document, validate/limit request data, use a fixed recipient and verified sender, safe rendering, durable rate limiting and proportionate bot protection. No file uploads or message storage in the public Sanity dataset by default. Choose providers and document privacy handling at implementation time.
+
+## Future commerce readiness
+
+A hybrid model may support direct purchase for selected jewelry, inquiries for custom furniture, and display-only pieces.
+
+Prepare only by preserving stable item IDs/slugs, keeping display components independent of actions, maintaining clear server/client boundaries and avoiding category-specific assumptions in core catalog rendering.
+
+The existing product schema includes `price`, `availability` and `productNumber`. Keep existing values intact. The current locale-keyed price model is not a suitable long-term currency model. If online sales are approved, use explicit currency (ISO 4217) and integer minor-unit amounts, validate prices/availability server-side, ensure SKU/reference-code uniqueness, and choose a trusted commerce/payment provider for transactional state. Sanity remains the content catalog; do not treat a public content dataset as an order or payment database.
+
+Do not add cart state, checkout, payment APIs, auth, inventory reservations or order services now. Choose the simplest implementation when the actual selling model is agreed.
+
+## Decisions deferred
+
+- App Router migration, monorepo/workspaces, Tailwind 4, and major framework/tooling migrations without a concrete benefit.
+- Exact commerce provider, pricing/inventory model, and checkout requirements.
+- Contact email/bot-protection/rate-limit provider selection and homepage schema extensions.
+- Production changes to Vercel, DNS, access policies and deployment configuration.
+
+See [ROADMAP.md](ROADMAP.md) for scope, sequencing and outstanding validation.
