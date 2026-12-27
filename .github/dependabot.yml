@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    groups:
+      nextjs:
+        patterns: [next, eslint-config-next]
+      react:
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+  - package-ecosystem: npm
+    directory: /studio
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    groups:
+      sanity-studio:
+        patterns: [sanity, '@sanity/vision']
+      react:
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+      studio-eslint:
+        patterns: [eslint, '@sanity/eslint-config-studio']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1

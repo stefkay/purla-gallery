@@ -2,7 +2,7 @@
 
 Goal: stabilize the existing gallery before expanding content and customer inquiries, with future commerce readiness and minimal complexity.
 
-Status: the documentation PR (#1) was merged; the next PR addresses web dependency and security updates. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
+Status: documentation PR #1 and web dependency/security PR #2 were merged. The Studio/dependency-monitoring follow-up is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
 
 ## Audit baseline
 
@@ -41,28 +41,34 @@ Acceptance: only documentation changes; agreed priorities, scope boundaries and 
 
 ### 2. Build baseline and security updates
 
-The web upgrade PR also moves necessary root CMS cleanup forward (phase 3). The independent Studio and its lockfile stay unchanged for a dedicated follow-up. Vercel confirmed a successful deployment of the merged documentation baseline; the local baseline installation was blocked during fetching. The web workflow checks the gallery using only public Sanity identifiers. Studio checks and dependency monitoring remain follow-up tasks.
+The web upgrade PR also moves necessary root CMS cleanup forward (phase 3). The independent Studio and its lockfile stay unchanged for a dedicated follow-up. Vercel confirmed a successful deployment of the merged documentation baseline; the local baseline installation was blocked during fetching. The web workflow checks the gallery using only public Sanity identifiers. Studio checks and dependency monitoring are the scope of the dedicated follow-up.
 
-Web upgrade verification (2026-12-27): Yarn Classic installation and frozen recheck, lint and TypeScript succeeded on Node 24.24.0. The updated root lockfile audit found 2 unique moderate advisories (both `minimatch` through TypeScript ESLint; patched releases require a new major outside the current declared range) and no high/critical advisories. The full Studio audit has not been rerun. Next.js compiled successfully, but page-data collection was blocked by a DNS/network error reaching the Sanity CDN in the local environment. The PR build and Vercel Preview must be checked before merging.
+Web upgrade verification (2026-12-27): Yarn Classic installation and frozen recheck, lint and TypeScript succeeded on Node 24.24.0. The updated root lockfile audit found 2 unique moderate advisories (both `minimatch` through TypeScript ESLint; patched releases require a new major outside the current declared range) and no high/critical advisories. Next.js compiled successfully locally, but page-data collection was blocked by a DNS/network error reaching the Sanity CDN in the local environment. Both the GitHub Actions web check and Vercel Preview subsequently succeeded. The owner merged PR #2 and confirmed the local Yarn installation and development startup.
 
 - [ ] Verify fresh installs from both committed lockfiles, baseline lint, TypeScript and builds; record failures.
 - [ ] Confirm Vercel and Studio runtime support; prefer a supported Node 24 LTS release and pin compatible Yarn Classic (1.22.22 candidate).
-- [ ] Prioritize the Next.js security release and compatible React/React DOM update, including matching eslint-config-next and regenerated lockfiles.
-- [ ] If the old CMS peers block the security upgrade, move only the necessary CMS cleanup forward or split into a prerequisite PR; do not force an incompatible install.
-- [ ] Document environment requirements and use reproducible frontend/Studio installs; review whether nested postinstall/build scripts are needed.
+- [x] Prioritize the Next.js security release and compatible React/React DOM update, including matching eslint-config-next and regenerated lockfiles (PR #2).
+- [x] Move the necessary root CMS cleanup forward without forcing an incompatible install (PR #2).
+- [x] Document environment requirements and use reproducible frontend/Studio installs; separate nested postinstall/build scripts (PR #2).
 - [ ] Add a minimal PR workflow for lint, typecheck, relevant tests as introduced, and frontend/Studio build where applicable; document required safe build configuration.
 - [ ] Add dependency monitoring (two package directories); review branch protection/required checks with the maintainer.
-- [ ] Address JSON-LD escaping and relevant image allowlist/security-header hardening within small, reviewable changes.
+- [x] Address JSON-LD escaping and relevant image allowlist/security-header hardening (PR #2).
 
 Acceptance: compatible, patched framework; reproducible documented commands; meaningful PR checks; no intentional redesign, no production data writes. Report any remaining advisories and blocked checks. Do not postpone the security patch for nonessential tooling work.
 
 ### 3. Sanity and dependency cleanup
 
-- [ ] Confirm whether the root Studio config and live integration are actually needed; if not, remove them and old root-only Studio dependencies.
-- [ ] Use the direct Sanity client/image URL builder when it meets current gallery requirements. Preserve published content, projections, image references and routes.
+The owner advanced the standalone Studio and Vision to `6.28.2` in [b6d8e0e](https://github.com/stefkay/purla-gallery/commit/b6d8e0e20e8342e6bb9dd8332254c214c2830be8). The web check and Vercel deployment succeeded on that commit. Its Studio lockfile audit found 66 unique advisories (1 critical, 40 high, 22 moderate, 3 low), down from the original audit baseline of 100. Keep Sanity/Vision on the latest v6 line for this follow-up; v7 changes Studio defaults and removes APIs, and is not required by the current schemas. The Studio package can use ESLint 10 with its matching Studio ESLint config independently of the web package. No migration or deployment of Studio is included.
+
+Studio follow-up verification (2026-12-27): regenerated its Yarn lockfile with compatible transitive updates, including the patched `@sanity/uuid` wrapper, and moved its lint tooling to ESLint 10 / Studio ESLint config 7. Audit on the resulting lockfile: 10 unique advisories (0 critical, 4 high, 6 moderate, 0 low), versus 66 on the owner-updated baseline and 100 at the original audit. The 4 high and 4 moderate findings remain in `js-yaml@3.13.1` and `smol-toml@1.5.2` via `sanity > @sanity/cli@8.43.1 > @vercel/frameworks@3.35.2`; the upstream dependencies are exact pins, and the CLI is already at its latest published version. Two moderate findings remain in CLI `minimatch` ranges that require a later major. Do not force versions outside the declared ranges; track upstream fixes, and use only trusted local files with the CLI. This is a dependency-tree result, not a finding of exploitability in the public gallery. The unchanged root lockfile audit still reports 2 moderate advisories and no high/critical.
+
+Studio install, frozen lockfile recheck, lint, typecheck and static build succeeded locally. Its existing transitive Vision/CLI peer warnings do not prevent those checks. The independent Studio workflow checks the installed runtime rather than CDN auto-updates; normal deployment defaults stay unchanged. Dependabot proposes grouped weekly version-update PRs for the two package directories and GitHub Actions. Neither workflow deploys Studio, and no content data or schema changes were made.
+
+- [x] Remove confirmed-unused root Studio config, live integration and root-only Studio dependencies (PR #2).
+- [x] Use the direct Sanity client/image URL builder, preserving content projections, image references and routes (PR #2).
 - [ ] Upgrade Studio within a compatible supported line; assess v7 separately against compatibility, security and migration cost.
 - [ ] Remove proven-unused dependencies and files; keep UI/Studio dependencies required by actual usage.
-- [ ] Align Tailwind 3/PostCSS and merge utilities, update necessary package versions and lockfiles.
+- [x] Align Tailwind 3/PostCSS and merge utilities, update web package versions and lockfile (PR #2).
 - [ ] Rerun audits in both packages, compare results, and document remaining findings and mitigation.
 
 Acceptance: one authoritative Studio configuration, smaller dependency set, both applications build with compatible dependencies, unchanged content and UI. No automatic migration or deployment of Studio.

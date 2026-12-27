@@ -6,8 +6,9 @@ export default defineCliConfig({
     dataset: 'production',
   },
   /**
-   * Enable auto-updates for studios.
+   * Normal Studio builds keep auto-updates enabled. The isolated CI check
+   * bundles the locked runtime without changing the deployment default.
    * Learn more at https://www.sanity.io/docs/cli#auto-updates
    */
-  deployment: {autoUpdates: true},
+  deployment: {autoUpdates: process.env.PURLA_STUDIO_CHECK_BUILD !== '1'},
 })
