@@ -68,7 +68,7 @@ The proposed structure is intentionally close to today's code. Move files only w
 - Public catalog reads use the explicit `published` perspective and bypass the Sanity API CDN. ISR remains the rendered-page cache (60 seconds). Detail routes use blocking fallback and return revalidatable 404 responses for missing items. A failed CMS request must throw, not become an empty catalog or a cached 404. Updates become visible through request-driven revalidation, not immediately on publication.
 - The small catalog uses one shared GROQ projection and eligibility check for home, gallery, build paths and detail navigation: a unique usable slug, at least one localized nonblank title and at least one valid referenced image. Missing optional fields and categories do not exclude an otherwise eligible item. One complete catalog read per detail regeneration also supplies previous/next/related items; revisit the payload only if the catalog grows substantially. Category filters use stable document IDs and do not display empty categories.
 - Keep the promotional banner optional and respect its enabled state, dates and safe links. Inactive banners must leave no empty space.
-- Keep future homepage section configuration small and explicit; avoid a generic page builder. Use existing data and real photos, not fabricated content.
+- Keep homepage configuration small and explicit, not a generic page builder. The fixed, optional published `homepageSettings` singleton supplies the hero copy in BG/EN, an optional hero piece or editorial image, and up to three ordered selected-piece references. Resolve weak piece references only against the eligible published catalog; missing, draft-only and incomplete references cannot link to unavailable pieces. With no valid custom selection, use the existing automatic selection. Text overrides fall back to the default UI copy in the current locale. A standalone editorial image has no product caption or product link. If a linked hero becomes ineligible, fall back to the automatic hero. No production seed/migration is required; retain the shared published client and ISR interval. Story content and contact invitation are separate follow-ups. See [homepage editing](../studio/README.md#manage-the-homepage).
 
 ### Styling and presentation
 
@@ -103,7 +103,7 @@ Do not add cart state, checkout, payment APIs, auth, inventory reservations or o
 
 - App Router migration, monorepo/workspaces, Tailwind 4, and major framework/tooling migrations without a concrete benefit.
 - Exact commerce provider, pricing/inventory model, and checkout requirements.
-- Domain/name, production contact email and firewall configuration, privacy notice, and homepage schema extensions.
+- Domain/name, production contact email and firewall configuration, privacy notice, and further homepage story/content schema extensions.
 - Production changes to Vercel, DNS, access policies and deployment configuration.
 
 See [ROADMAP.md](ROADMAP.md) for scope, sequencing and outstanding validation.

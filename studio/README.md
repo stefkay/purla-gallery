@@ -54,3 +54,32 @@ visit may still see the previous page while revalidation runs. No extra deployme
 is needed for content publication. Deploying updated Studio code is a separate
 maintainer-approved step; do not deploy Studio or create production categories
 as part of PR checks.
+
+
+## Manage the homepage
+
+Open **Content → Homepage** in Studio. This is one optional document (fixed ID
+`homepageSettings`), not a new product or a page builder. You don't need to create
+or publish any settings to keep the current homepage.
+
+- **Hero headline / Hero description:** enter Bulgarian and English copy. Empty
+  values use the existing default UI text in the corresponding language.
+- **Hero piece:** choose a gallery product to display its first photo and a link
+  to its detail page. With no hero piece or custom image, the newest eligible
+  published product remains the hero.
+- **Hero image:** optionally upload an editorial photo, add alt text and adjust
+  its crop/hotspot. If a hero piece is selected, the new photo links to that piece;
+  otherwise it is a standalone image without a product caption or link. If a
+  previously selected hero piece is unpublished or becomes ineligible, the
+  homepage falls back to the automatic hero and hides its linked custom photo.
+- **Selected pieces:** select up to three products and drag to reorder. Only
+  eligible published products appear, in your order; if none are valid or the
+  array is empty, the automatic selection is used.
+
+The piece references are weak so the homepage does not block unpublishing a
+product. Publish the Homepage document when ready. Changes become visible through
+the same request-driven ISR as the gallery (60-second interval, first request
+may still serve the cached page). Clearing fields or unpublishing the Homepage
+document restores the default composition. No new environment variables are
+required, and the optional promotional announcement stays in Site settings.
+Studio schema deployment remains separate and requires owner approval.

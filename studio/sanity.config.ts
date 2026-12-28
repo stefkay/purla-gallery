@@ -12,9 +12,12 @@ export default defineConfig({
   dataset: 'production',
 
   plugins: [structureTool({structure: S => S.list().title('Content').items([
+    S.listItem().singleton('homepageSettings'),
     S.listItem().title('Site settings').child(S.document().schemaType('siteSettings').documentId('siteSettings')),
     ...S.documentTypeListItems().filter(item => item.getId() !== 'siteSettings'),
   ])}), visionTool()],
+
+  document: {singletons: ['homepageSettings']},
 
   schema: {
     types: schemaTypes,

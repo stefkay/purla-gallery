@@ -3,25 +3,47 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Image from 'next/image';
 import Head from 'next/head';
+import type { GetStaticProps } from 'next';
 import type { Product } from '@/types/product';
 import { getLocale } from '@/types/locale';
 import { fetchGalleryProducts } from '@/sanity/lib/catalog';
+import { fetchHomepageSettings } from '@/sanity/lib/homepage';
+import { getHomepageProps, type HomepageProps } from '@/utils/homepage';
 import { GALLERY_REVALIDATE_SECONDS, getProductPath, getProductTitle } from '@/utils/catalog';
 import { urlFor } from '@/sanity/lib/imageUrl';
 
-export async function getStaticProps() {
-  const products = await fetchGalleryProducts();
-  return { props: { products }, revalidate: GALLERY_REVALIDATE_SECONDS };
-}
+export const getStaticProps: GetStaticProps<HomepageProps> = async ({ locale }) => {
+  const [products, settings] = await Promise.all([fetchGalleryProducts(), fetchHomepageSettings()]);
+  return {
+    props: getHomepageProps(products, settings, getLocale(locale)),
+    revalidate: GALLERY_REVALIDATE_SECONDS,
+  };
+};
 
-export default function Home({ products }: { products: Product[] }) {
+export default function Home({
+  heroProduct,
+  heroImage,
+  featured,
+  headline,
+  description,
+  hasProducts,
+}: HomepageProps) {
   const t = useTranslation();
   const { locale: rawLocale } = useRouter();
   const locale = getLocale(rawLocale);
-  const hero = products[0];
-  // Show the whole small collection; with a larger catalog, avoid repeating the hero.
-  const featured = products.length > 3 ? products.slice(1, 4) : products.slice(0, 3);
   const title = (piece: Product) => getProductTitle(piece, locale);
+  const heroPhoto = heroImage && (
+    <div className="home-hero-image">
+      <Image
+        src={urlFor(heroImage).width(1600).height(1280).url()}
+        alt={heroImage.alt || (heroProduct ? title(heroProduct) : '')}
+        fill
+        preload
+        sizes="(max-width: 1023px) 100vw, 60vw"
+        className="home-photo"
+      />
+    </div>
+  );
 
   return (
     <div className="home-page">
@@ -29,40 +51,35 @@ export default function Home({ products }: { products: Product[] }) {
         <title>{t.siteTitle}</title>
         <meta name="description" content={t.siteDescription} />
       </Head>
-      <section className={hero ? 'home-hero home-hero--with-image' : 'home-hero'}>
+      <section className={heroImage ? 'home-hero home-hero--with-image' : 'home-hero'}>
         <div className="home-hero-copy">
-          <h1 className="home-title">{t.homeHeadline}</h1>
-          <p className="home-intro">{t.homeIntro}</p>
-          <Link href={hero ? '/gallery' : '/contact'} className="editorial-cta">
-            {hero ? t.exploreGallery : t.contact}
+          <h1 className="home-title">{headline ?? t.homeHeadline}</h1>
+          <p className="home-intro">{description ?? t.homeIntro}</p>
+          <Link href={hasProducts ? '/gallery' : '/contact'} className="editorial-cta">
+            {hasProducts ? t.exploreGallery : t.contact}
             <span aria-hidden="true">↗</span>
           </Link>
         </div>
-        {hero && (
+        {heroProduct && heroPhoto ? (
           <Link
-            href={getProductPath(hero)}
+            href={getProductPath(heroProduct)}
             className="group home-hero-link"
-            aria-label={`${title(hero)} — ${t.viewDetails}`}
+            aria-label={`${title(heroProduct)} — ${t.viewDetails}`}
           >
-            <div className="home-hero-image">
-              <Image
-                src={urlFor(hero.images[0]).width(1600).url()}
-                alt={hero.images[0].alt || title(hero)}
-                fill
-                preload
-                sizes="(max-width: 1023px) 100vw, 60vw"
-                className="home-photo"
-              />
-            </div>
+            {heroPhoto}
             <div className="home-image-caption">
-              <span className="min-w-0 break-words">{title(hero)}</span>
-              <span aria-hidden="true" className="shrink-0">↗</span>
+              <span className="min-w-0 break-words">{title(heroProduct)}</span>
+              <span aria-hidden="true" className="shrink-0">
+                ↗
+              </span>
             </div>
           </Link>
+        ) : (
+          heroPhoto
         )}
       </section>
 
-      {featured.length > 1 && (
+      {featured.length > 0 && (
         <section className="home-featured" aria-labelledby="featured-title">
           <div className="section-heading">
             <h2 id="featured-title" className="home-featured-title">
@@ -73,11 +90,11 @@ export default function Home({ products }: { products: Product[] }) {
             </Link>
           </div>
           <div
-            className={`home-featured-grid ${featured.length === 2 ? 'home-featured-grid--pair' : ''}`}
+            className={`home-featured-grid ${featured.length === 1 ? 'home-featured-grid--single' : featured.length === 2 ? 'home-featured-grid--pair' : ''}`}
           >
             {featured.map((piece) => {
               const image =
-                piece._id === hero?._id
+                piece._id === heroProduct?._id
                   ? (piece.images[1] ?? piece.thumbnail ?? piece.images[0])
                   : (piece.thumbnail ?? piece.images[0]);
 
@@ -94,9 +111,11 @@ export default function Home({ products }: { products: Product[] }) {
                         alt={image.alt || title(piece)}
                         fill
                         sizes={
-                          featured.length === 2
-                            ? '(max-width: 639px) 100vw, 50vw'
-                            : '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw'
+                          featured.length === 1
+                            ? '(max-width: 639px) 100vw, 576px'
+                            : featured.length === 2
+                              ? '(max-width: 639px) 100vw, 50vw'
+                              : '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw'
                         }
                         className="home-photo"
                       />

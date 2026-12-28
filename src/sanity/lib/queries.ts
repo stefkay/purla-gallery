@@ -35,3 +35,15 @@ export const productsQuery = /* groq */ `
     thumbnail{${imageFields}}
   }
 `;
+
+// Fetch only the fixed published homepage document and resolve piece IDs
+// against the same eligible catalog used by the gallery and detail routes.
+export const homepageSettingsQuery = /* groq */ `
+  *[_type == "homepageSettings" && _id == "homepageSettings"][0] {
+    heroTitle { en, bg },
+    heroDescription { en, bg },
+    "heroProductId": heroProduct._ref,
+    heroImage { ${imageFields} },
+    "featuredProductIds": featuredProducts[]._ref
+  }
+`;
