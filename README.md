@@ -30,12 +30,16 @@ In `.env.local`, configure the Sanity project ID and dataset used by your galler
 yarn dev           # http://localhost:3000
 yarn lint
 yarn typecheck
-yarn test          # focused catalog regression tests; no CMS connection needed
+yarn test          # catalog and inquiry regression tests; no CMS connection needed
 yarn build
 yarn start         # serve the production build
 ```
 
 The web build and its dependency install no longer install or build Sanity Studio implicitly. The gallery build reads published Sanity content; it does not write to the dataset.
+
+### Inquiries and contact
+
+Sending is disabled unless explicitly configured. See [inquiry setup](docs/INQUIRIES.md) for localhost testing with your Gmail, Resend, Turnstile and the required Vercel firewall rule before production activation. No private credentials are required by the PR checks.
 
 ### Studio development and checks
 

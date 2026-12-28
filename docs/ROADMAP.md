@@ -2,7 +2,7 @@
 
 Goal: stabilize the existing gallery before expanding content and customer inquiries, with future commerce readiness and minimal complexity.
 
-Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability PR #9 was merged. Dynamic categories PR #10 was merged; the two-level category hierarchy follow-up is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
+Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability PR #9 was merged. Dynamic categories PR #10 was merged; two-level category hierarchy PR #11 was merged. The secure inquiries follow-up is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
 
 ## Audit baseline
 
@@ -89,7 +89,7 @@ Acceptance: no avoidable broken detail routes, missing-field crashes or obvious 
 
 ### 5. Dynamic categories
 
-The existing Category document and Product reference are already extensible. PR #10 added optional creation templates for Jewelry, Furniture and Accessories, bilingual Studio previews, optional gallery sort order and category-neutral public copy. The hierarchy follow-up adds an optional parent reference and a second filter row for populated subcategories of the selected root. Generic categories remain available; no existing IDs or slugs are changed. Categories are created/published by the maintainer only after reviewing the updated Studio. [Editor instructions](../studio/README.md#manage-gallery-categories). The phase checklist remains pending merge and content/visual review.
+The existing Category document and Product reference are already extensible. PR #10 added optional creation templates for Jewelry, Furniture and Accessories, bilingual Studio previews, optional gallery sort order and category-neutral public copy. PR #11 added an optional parent reference and a second filter row for populated subcategories of the selected root. Generic categories remain available; no existing IDs or slugs are changed. Categories are created/published by the maintainer only after reviewing the updated Studio. [Editor instructions](../studio/README.md#manage-gallery-categories). The category code is merged; the phase checklist remains pending full content/visual review.
 
 - [ ] Review existing category references and add Jewelry, Furniture and Accessories support without changing existing slugs or IDs.
 - [ ] Reuse product-derived category filtering with two-level hierarchy for Jewelry (Stud Earrings, Drop Earrings) and other categories as needed.
@@ -100,9 +100,11 @@ Acceptance: current jewelry gallery remains intact; other categories appear auto
 
 ### 6. Secure inquiries and Contact
 
+Approved direction: Resend, Cloudflare Turnstile and Vercel WAF without a new database or npm dependency. Use the existing Gmail as the private recipient during local testing; defer domain purchase and final branding. The PR adds the shared Contact flow and API, off by default. Production sending and real-provider/WAF verification remain separate steps, as described in [setup and activation](INQUIRIES.md).
+
 - [ ] Add a clear, accessible item inquiry action from the detail page and a dedicated Contact page.
 - [ ] Reuse one submission path for general and item-specific inquiries. Resolve published item context server-side.
-- [ ] Agree on email delivery and abuse controls before adding services or subscriptions.
+- [x] Agree on email delivery and abuse controls before adding services or subscriptions.
 - [ ] Implement bounded server-side validation, fixed server recipient, verified sender, safe rendering, shared/durable rate limiting, spam/bot protection, duplicate handling, accessible feedback and privacy guidance. Keep secrets server-side; no file upload or public CMS message storage by default.
 - [ ] Test malformed inputs, unknown/unpublished items, abuse limits, and provider errors without sending production messages unexpectedly.
 
