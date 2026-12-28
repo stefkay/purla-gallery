@@ -2,7 +2,7 @@
 
 Goal: stabilize the existing gallery before expanding content and customer inquiries, with future commerce readiness and minimal complexity.
 
-Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability PR #9 was merged. Dynamic categories PR #10 was merged; two-level category hierarchy PR #11 was merged. The secure inquiries follow-up is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
+Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability PR #9 was merged. Dynamic categories PR #10 was merged; two-level category hierarchy PR #11 was merged. Secure inquiries PR #12 was merged; a Contact hydration fix is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
 
 ## Audit baseline
 
@@ -100,7 +100,7 @@ Acceptance: current jewelry gallery remains intact; other categories appear auto
 
 ### 6. Secure inquiries and Contact
 
-Approved direction: Resend, Cloudflare Turnstile and Vercel WAF without a new database or npm dependency. Use the existing Gmail as the private recipient during local testing; defer domain purchase and final branding. The PR adds the shared Contact flow and API, off by default. Production sending and real-provider/WAF verification remain separate steps, as described in [setup and activation](INQUIRIES.md).
+Approved direction: Resend, Cloudflare Turnstile and Vercel WAF without a new database or npm dependency. Use the existing Gmail as the private recipient during local testing; defer domain purchase and final branding. PR #12 added the shared Contact flow and API, off by default. Keep the form disabled during SSR/hydration until the router has the selected piece. The Turnstile widget initializes after its script loads. Production sending and real-provider/WAF verification remain separate steps, as described in [setup and activation](INQUIRIES.md).
 
 - [ ] Add a clear, accessible item inquiry action from the detail page and a dedicated Contact page.
 - [ ] Reuse one submission path for general and item-specific inquiries. Resolve published item context server-side.
