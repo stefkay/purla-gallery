@@ -276,7 +276,7 @@
   @apply relative aspect-[5/4] overflow-hidden bg-bg-tertiary lg:max-h-[44rem];
 }
 .home-image-caption {
-  @apply flex min-h-11 items-center justify-between gap-4 px-[var(--page-gutter)] py-3 text-sm text-text;
+  @apply flex min-h-11 items-start justify-between gap-4 px-[var(--page-gutter)] py-4 font-heading text-xl leading-tight text-text sm:text-2xl lg:pl-0;
 }
 .home-featured {
   @apply mt-14 px-[var(--page-gutter)] sm:mt-24;

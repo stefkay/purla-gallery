@@ -55,8 +55,8 @@ export default function Home({ products }: { products: Product[] }) {
               />
             </div>
             <div className="home-image-caption">
-              <span>{title(hero)}</span>
-              <span aria-hidden="true">↗</span>
+              <span className="min-w-0 break-words">{title(hero)}</span>
+              <span aria-hidden="true" className="shrink-0">↗</span>
             </div>
           </Link>
         )}
