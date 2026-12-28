@@ -2,7 +2,7 @@
 
 Goal: stabilize the existing gallery before expanding content and customer inquiries, with future commerce readiness and minimal complexity.
 
-Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability PR #9 was merged. Dynamic categories PR #10 was merged; two-level category hierarchy PR #11 was merged. Secure inquiries PR #12 was merged; a Contact hydration fix is under review. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
+Status: documentation PR #1, web dependency/security PR #2 and Studio/dependency-monitoring PR #3 were merged. Subsequent Dependabot updates were merged for the image URL builder, Studio and TypeScript. The gallery reliability PR #9 was merged. Dynamic categories PR #10 was merged; two-level category hierarchy PR #11 was merged. Secure inquiries PR #12 and Contact hydration fix PR #13 were merged. Mark tasks complete only after the relevant PR has been reviewed and merged and checks are evidenced. Update this document as work progresses.
 
 ## Audit baseline
 
@@ -111,6 +111,8 @@ Approved direction: Resend, Cloudflare Turnstile and Vercel WAF without a new da
 Acceptance: visitors can send an inquiry reliably and safely; no checkout, account system or paid service added without approval. External configuration documented and tested in a safe environment.
 
 ### 7. Homepage content and launch readiness
+
+Approved visual direction: evolve the existing editorial minimalism with a full-width split hero, artwork-led photography, balanced selected pieces and concise localized copy. Keep the existing theme tokens, typography, optional promotional banner and published catalog. The first design PR focuses on the hero and selected pieces using existing catalog images; no Sanity schema changes, new dependencies or fabricated artwork. The hero remains the newest piece as a temporary fallback; the selected grid shows both pieces when the catalog contains two, all three when it contains three, and up to three other pieces when the catalog grows. With zero or one piece, hide the duplicate/empty selection section. Use an alternate image when repeating the hero in a small grid where possible. Owner-editable homepage settings, brand/process story, contact invitation and category discovery follow in dedicated PRs.
 
 - [ ] Extend the current editorial homepage with selected pieces, craftsmanship/brand story and a contact invitation; use original content and hide optional empty sections.
 - [ ] Add minimal Sanity fields only for approved content needs; retain optional promotional banner and dynamic category visibility.
