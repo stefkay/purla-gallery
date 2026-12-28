@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import InquiryForm from '@/components/InquiryForm';
+import { useContactSelection } from '@/hooks/useContactSelection';
 import { fetchGalleryProducts } from '@/sanity/lib/catalog';
 import { getInquiryConfig } from '@/server/inquiry';
 import { getLocale, type LocalizedString } from '@/types/locale';
@@ -31,11 +32,12 @@ export default function Contact({ pieces, siteKey, testMode }: ContactProps) {
   const router = useRouter();
   const locale = getLocale(router.locale);
   const t = useTranslation();
-  const selected = router.query.piece;
-  const piece =
-    typeof selected === 'string' ? pieces.find((item) => item._id === selected) : undefined;
-  const unknownPiece = selected !== undefined && !piece;
-  const disabled = !router.isReady || unknownPiece || !siteKey;
+  const { ready, piece, unknownPiece } = useContactSelection(
+    pieces,
+    router.isReady,
+    router.query.piece
+  );
+  const disabled = !ready || unknownPiece || !siteKey;
   return (
     <>
       <Head>
@@ -86,7 +88,7 @@ export default function Contact({ pieces, siteKey, testMode }: ContactProps) {
             </p>
           )}
           <InquiryForm
-            key={piece?._id ?? (unknownPiece ? 'missing' : 'general')}
+            key={piece ? `piece:${piece._id}` : unknownPiece ? 'missing' : 'general'}
             siteKey={siteKey}
             locale={locale}
             productId={piece?._id ?? null}

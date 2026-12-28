@@ -5,7 +5,6 @@ import useTheme from '@/hooks/useTheme';
 import type { Locale } from '@/types/locale';
 
 type Turnstile = {
-  ready: (callback: () => void) => void;
   render: (
     container: HTMLElement,
     options: {
@@ -51,28 +50,23 @@ export default function TurnstileWidget({ siteKey, locale, onToken }: Props) {
     };
     let id: string | undefined;
     try {
-      turnstile.ready(() => {
-        if (!active || !container.current) return;
-        try {
-          id = turnstile.render(container.current, {
-            sitekey: siteKey,
-            action: 'inquiry',
-            theme,
-            language: locale,
-            size: 'flexible',
-            'response-field': false,
-            callback: (token) => {
-              if (!active) return;
-              setError(false);
-              onToken(token);
-            },
-            'expired-callback': invalidate,
-            'error-callback': fail,
-            'timeout-callback': fail,
-          });
-        } catch {
-          fail();
-        }
+      // next/script's onReady runs after the script has loaded (also on
+      // remount), so the explicit widget can be rendered directly.
+      id = turnstile.render(container.current, {
+        sitekey: siteKey,
+        action: 'inquiry',
+        theme,
+        language: locale,
+        size: 'flexible',
+        'response-field': false,
+        callback: (token) => {
+          if (!active) return;
+          setError(false);
+          onToken(token);
+        },
+        'expired-callback': invalidate,
+        'error-callback': fail,
+        'timeout-callback': fail,
       });
     } catch {
       fail();
