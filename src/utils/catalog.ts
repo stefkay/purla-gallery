@@ -6,7 +6,7 @@ import { getLocalizedText, supportedLocales, type Locale } from '../types/locale
 export const GALLERY_REVALIDATE_SECONDS = 60;
 
 // Sanity image IDs contain the dimensions and extension used by the URL builder.
-function isUsableImage(image: CmsImage | null | undefined): image is SanityImage {
+export function isUsableImage(image: CmsImage | null | undefined): image is SanityImage {
   const ref = image?.asset?._ref;
   return (
     typeof ref === 'string' &&
