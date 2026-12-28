@@ -27,9 +27,9 @@ Visitor
   v
 Next.js (Pages Router, Vercel)
   |                |
-  | public reads   | future server-side inquiry endpoint
+  | public reads   | server-side inquiry endpoint
   v                v
-Sanity Content     Transactional email provider (future)
+Sanity Content     Resend email API
 Lake + image CDN
   ^
   | authenticated editing
@@ -87,7 +87,7 @@ The proposed structure is intentionally close to today's code. Move files only w
 - Pin a supported runtime/package manager after compatibility checks. Keep installs reproducible using version-controlled lockfiles.
 - Keep lint, type checking, relevant tests and builds as simple PR checks. Review production changes and secrets separately.
 - Back up original artwork and CMS content before any approved migration. Do not change production data during routine code review.
-- Future inquiries: one shared server-side submission flow for general and item-specific inquiries. Resolve item identity from a validated ID/slug on the server, require an eligible published document, validate/limit request data, use a fixed recipient and verified sender, safe rendering, durable rate limiting and proportionate bot protection. No file uploads or message storage in the public Sanity dataset by default. Choose providers and document privacy handling at implementation time.
+- Inquiries: a shared Contact page and server-side JSON POST route for general and item-specific inquiries. The server verifies eligible published product identity, input bounds, configured Origin and Turnstile token, and sends plain-text email via Resend with a fixed sender/recipient and opaque idempotency key. Vercel WAF provides shared IP rate limiting when configured; a deployment attestation is mandatory before remote sending. Sending is off by default. Local test sending uses Resend’s restricted onboarding sender; production requires the approved domain, real keys and verified firewall. No file uploads or message storage in the public Sanity dataset. See [setup and activation](INQUIRIES.md).
 
 ## Future commerce readiness
 
@@ -103,7 +103,7 @@ Do not add cart state, checkout, payment APIs, auth, inventory reservations or o
 
 - App Router migration, monorepo/workspaces, Tailwind 4, and major framework/tooling migrations without a concrete benefit.
 - Exact commerce provider, pricing/inventory model, and checkout requirements.
-- Contact email/bot-protection/rate-limit provider selection and homepage schema extensions.
+- Domain/name, production contact email and firewall configuration, privacy notice, and homepage schema extensions.
 - Production changes to Vercel, DNS, access policies and deployment configuration.
 
 See [ROADMAP.md](ROADMAP.md) for scope, sequencing and outstanding validation.

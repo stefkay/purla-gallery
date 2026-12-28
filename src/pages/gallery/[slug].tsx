@@ -76,6 +76,14 @@ export default function ProductPage({ product, previous, next, related }: Produc
                 ))}
               </dl>
             )}
+            <div className="mt-8">
+              <Link
+                href={{ pathname: '/contact', query: { piece: product._id } }}
+                className="inquiry-button"
+              >
+                {t.inquireAboutPiece} <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
           </div>
         </div>
 

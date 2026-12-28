@@ -90,6 +90,13 @@ export default function AppHeader({ className = '' }: AppHeaderProps) {
           >
             {t.gallery}
           </Link>
+          <Link
+            href="/contact"
+            aria-current={pathname === '/contact' ? 'page' : undefined}
+            className="header-nav-link"
+          >
+            {t.contact}
+          </Link>
         </nav>
 
         <div className="header-tools">
@@ -120,6 +127,9 @@ export default function AppHeader({ className = '' }: AppHeaderProps) {
               </Link>
               <Link href="/gallery" onClick={closeMenu} className="mobile-menu-link">
                 {t.gallery}
+              </Link>
+              <Link href="/contact" onClick={closeMenu} className="mobile-menu-link">
+                {t.contact}
               </Link>
             </nav>
             <div className="mobile-menu-tools">
