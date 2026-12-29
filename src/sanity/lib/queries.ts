@@ -44,6 +44,11 @@ export const homepageSettingsQuery = /* groq */ `
     heroDescription { en, bg },
     "heroProductId": heroProduct._ref,
     heroImage { ${imageFields} },
-    "featuredProductIds": featuredProducts[]._ref
+    "featuredProductIds": featuredProducts[]._ref,
+    story {
+      title { en, bg },
+      text { en, bg },
+      image { ${imageFields} }
+    }
   }
 `;

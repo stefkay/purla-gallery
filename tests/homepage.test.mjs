@@ -33,6 +33,7 @@ test('missing/unpublished settings retain automatic selection for every catalog 
       );
       assert.equal(props.headline, null);
       assert.equal(props.description, null);
+      assert.equal(props.story, null);
       assert.deepEqual(getHomepageProps(products, {}, locale), props);
     }
   }
@@ -102,4 +103,58 @@ test('localized overrides are trimmed and absent values use same-language defaul
   assert.equal(en.description, null);
   assert.equal(bg.headline, null);
   assert.equal(bg.description, 'Потребителски текст');
+});
+
+test('story is hidden without nonblank body text in the active locale', () => {
+  const cases = [
+    null,
+    {},
+    { story: null },
+    { story: {} },
+    { story: { title: { en: 'Title', bg: 'Заглавие' }, image: image('studio') } },
+    { story: { text: { en: '   ', bg: '\n\t' }, image: image('studio') } },
+  ];
+  for (const settings of cases) {
+    for (const locale of ['en', 'bg']) {
+      assert.equal(getHomepageProps(catalog, settings, locale).story, null);
+    }
+  }
+  const settings = { story: { text: { en: 'English only' } } };
+  assert.equal(getHomepageProps(catalog, settings, 'bg').story, null);
+  assert.deepEqual(getHomepageProps(catalog, settings, 'en').story, {
+    title: null,
+    paragraphs: ['English only'],
+    image: null,
+  });
+});
+
+test('story keeps localized copy and its optional photograph independently of products', () => {
+  const settings = {
+    story: {
+      title: { en: ' A story ', bg: ' ' },
+      text: { en: ' First line\r\nSecond line\r\n\r\n Next paragraph ', bg: ' Български текст ' },
+      image: image('studio'),
+    },
+  };
+  assert.deepEqual(getHomepageProps([], settings, 'en').story, {
+    title: 'A story',
+    paragraphs: ['First line\nSecond line', 'Next paragraph'],
+    image: image('studio'),
+  });
+  assert.deepEqual(getHomepageProps(catalog, settings, 'bg').story, {
+    title: null,
+    paragraphs: ['Български текст'],
+    image: image('studio'),
+  });
+  assert.equal(getHomepageProps(catalog, null, 'en').story, null);
+});
+
+test('invalid story image falls back to text and text is not interpreted as markup', () => {
+  const text = '<script>alert(1)</script>';
+  const settings = { story: { text: { en: text }, image: { asset: null } } };
+  assert.deepEqual(getHomepageProps(catalog, settings, 'en').story, {
+    title: null,
+    paragraphs: [text],
+    image: null,
+  });
 });

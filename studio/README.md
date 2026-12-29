@@ -75,6 +75,16 @@ or publish any settings to keep the current homepage.
 - **Selected pieces:** select up to three products and drag to reorder. Only
   eligible published products appear, in your order; if none are valid or the
   array is empty, the automatic selection is used.
+- **Behind the objects:** write one to three short paragraphs about your
+  inspiration, materials or creative process in each language. An optional
+  heading overrides the default localized heading. Leave a language's story
+  text empty to hide the entire section in that language, even if a photo or
+  heading is provided. Add your own photograph with alt text and crop/hotspot
+  if desired; without a valid photo, the section uses a text-only layout.
+
+A separate contact invitation appears on the homepage only when the existing
+inquiry configuration is enabled. It links to Contact; it does not add a new
+form or change the inquiry setup.
 
 The piece references are weak so the homepage does not block unpublishing a
 product. Publish the Homepage document when ready. Changes become visible through

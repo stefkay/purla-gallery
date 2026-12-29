@@ -9,6 +9,11 @@ export type HomepageSettings = {
   heroProductId?: string | null;
   heroImage?: CmsImage | null;
   featuredProductIds?: (string | null)[] | null;
+  story?: {
+    title?: LocalizedString | null;
+    text?: LocalizedString | null;
+    image?: CmsImage | null;
+  } | null;
 };
 
 export type HomepageProps = {
@@ -18,6 +23,11 @@ export type HomepageProps = {
   headline: string | null;
   description: string | null;
   hasProducts: boolean;
+  story: {
+    title: string | null;
+    paragraphs: string[];
+    image: SanityImage | null;
+  } | null;
 };
 
 export function getHomepageProps(
@@ -52,6 +62,9 @@ export function getHomepageProps(
         ? products.filter((piece) => piece._id !== heroProduct?._id).slice(0, 3)
         : products.slice(0, 3);
 
+  const story = settings?.story;
+  const storyText = story?.text?.[locale]?.trim();
+
   return {
     heroProduct,
     heroImage,
@@ -61,5 +74,18 @@ export function getHomepageProps(
     headline: settings?.heroTitle?.[locale]?.trim() || null,
     description: settings?.heroDescription?.[locale]?.trim() || null,
     hasProducts: products.length > 0,
+    // Optional story content never borrows copy from another locale or
+    // displays an empty section for a title or photo alone.
+    story: storyText
+      ? {
+          title: story?.title?.[locale]?.trim() || null,
+          paragraphs: storyText
+            .replace(/\r\n?/g, '\n')
+            .split(/\n\s*\n/)
+            .map((text) => text.trim())
+            .filter(Boolean),
+          image: isUsableImage(story?.image) ? story.image : null,
+        }
+      : null,
   };
 }
