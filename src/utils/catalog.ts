@@ -107,11 +107,12 @@ export function getCategoryFilters(products: Product[], locale: Locale) {
 export function getGallerySelection(
   products: Product[],
   locale: Locale,
-  selection: string | null,
-  subSelection: string | null = null
+  selection: unknown,
+  subSelection: unknown = null
 ) {
   const categories = getCategoryFilters(products, locale);
-  const activeCategory = selection && categories.has(selection) ? selection : null;
+  const activeCategory =
+    typeof selection === 'string' && categories.has(selection) ? selection : null;
   const categoryProducts = activeCategory
     ? products.filter((product) => getRootCategory(product)?._id === activeCategory)
     : products;
@@ -123,11 +124,36 @@ export function getGallerySelection(
       : [],
     locale
   );
-  const activeSubcategory = subSelection && subcategories.has(subSelection) ? subSelection : null;
+  const activeSubcategory =
+    typeof subSelection === 'string' && subcategories.has(subSelection) ? subSelection : null;
   const filteredProducts = activeSubcategory
     ? categoryProducts.filter((product) => getCategoryKey(product) === activeSubcategory)
     : categoryProducts;
   return { categories, activeCategory, subcategories, activeSubcategory, filteredProducts };
+}
+
+// Shared, locale-independent URLs. Next Link adds the active locale.
+export function getGalleryPath(category: string | null = null, subcategory: string | null = null) {
+  if (!category) return '/gallery';
+  const query = new URLSearchParams({ category });
+  if (subcategory) query.set('subcategory', subcategory);
+  return `/gallery?${query.toString()}`;
+}
+
+export function getGalleryDiscovery(products: Product[], locale: Locale) {
+  const categories = getCategoryFilters(products, locale);
+  if (categories.size > 1) {
+    return [...categories].map(([id, title]) => ({ title, href: getGalleryPath(id) }));
+  }
+
+  // While the catalog is jewelry-only, present its populated subcategories
+  // instead of a redundant single link to the entire gallery.
+  const category = categories.keys().next().value;
+  if (!category) return [];
+  const { subcategories } = getGallerySelection(products, locale, category);
+  return subcategories.size > 1
+    ? [...subcategories].map(([id, title]) => ({ title, href: getGalleryPath(category, id) }))
+    : [];
 }
 
 export function getGalleryPaths(products: Product[]) {

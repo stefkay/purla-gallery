@@ -2,9 +2,14 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { useTranslation } from '@/utils/translation';
 import { supportedLocales, Locale } from '@/types/locale';
+import { useHydrated } from '@/hooks/useHydrated';
 
 export default function LanguageSwitcher() {
-  const { asPath, locale: currentLocale } = useRouter();
+  const { asPath, pathname, locale: currentLocale } = useRouter();
+  const hydrated = useHydrated();
+  // Preserve category query parameters when switching languages, without
+  // a different language link on the first render of static gallery HTML.
+  const href = pathname === '/gallery' && !hydrated ? '/gallery' : asPath;
 
   const t = useTranslation();
   return (
@@ -12,7 +17,7 @@ export default function LanguageSwitcher() {
       {supportedLocales.map((locale: Locale) => (
         <Link
           key={locale}
-          href={asPath}
+          href={href}
           locale={locale}
           lang={locale}
           hrefLang={locale}

@@ -81,16 +81,16 @@
   @apply font-heading text-5xl leading-none sm:text-6xl;
 }
 .gallery-filters {
-  @apply flex flex-wrap gap-x-5 gap-y-3;
+  @apply flex flex-wrap gap-x-6 gap-y-1;
 }
 .gallery-view-toggle {
-  @apply flex shrink-0 gap-4;
+  @apply ml-auto flex shrink-0 gap-4;
 }
 .gallery-filter-button {
-  @apply border-b py-1 text-xs tracking-wide transition-colors focus-visible:outline focus-visible:outline-offset-4;
+  @apply inline-flex min-h-11 items-center border-b text-sm tracking-wide transition-colors focus-visible:outline focus-visible:outline-offset-4;
 }
 .gallery-view-button {
-  @apply border-b py-1 text-xs tracking-wide focus-visible:outline focus-visible:outline-offset-4;
+  @apply min-h-11 border-b text-sm tracking-wide focus-visible:outline focus-visible:outline-offset-4;
 }
 .gallery-filter-active {
   @apply border-text text-text;
@@ -102,7 +102,7 @@
   @apply border-transparent text-text-secondary;
 }
 .gallery-count {
-  @apply mb-4 text-xs text-text-secondary;
+  @apply mb-5 text-sm text-text-secondary;
 }
 .gallery-index-photo {
   @apply object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none;
@@ -198,16 +198,16 @@
   @apply mb-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-start;
 }
 .gallery-grid {
-  @apply grid grid-cols-2 gap-1 sm:grid-cols-3 sm:gap-2 lg:grid-cols-4;
+  @apply grid grid-cols-1 items-start gap-x-4 gap-y-9 min-[480px]:grid-cols-2 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12;
 }
-.gallery-control {
-  @apply border-b py-1 text-xs tracking-wide transition-colors focus-visible:outline focus-visible:outline-offset-4;
+.gallery-grid--single {
+  @apply max-w-xl min-[480px]:grid-cols-1 lg:grid-cols-1;
 }
-.gallery-control--active {
-  @apply border-text text-text;
+.gallery-grid--pair {
+  @apply lg:grid-cols-2;
 }
-.gallery-control--inactive {
-  @apply border-transparent text-text-secondary hover:border-border hover:text-text;
+.gallery-grid--pair .product-card-image {
+  @apply lg:aspect-[5/4];
 }
 .gallery-index-row {
   @apply flex items-center gap-4 border-b border-border py-4 focus-visible:outline focus-visible:outline-offset-4 sm:gap-8 sm:py-6;
@@ -218,35 +218,26 @@
 .product-card {
   @apply min-w-0;
 }
-.product-card--wide {
-  @apply lg:col-span-2;
-}
 .product-card-link {
-  @apply relative isolate block overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-text;
+  @apply block focus-visible:outline focus-visible:outline-offset-4;
 }
 .product-card-image {
   @apply relative aspect-[4/5] overflow-hidden bg-bg-secondary;
-}
-.product-card-image--wide {
-  @apply lg:aspect-[8/5];
 }
 .editorial-image {
   @apply object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025] group-focus-within:scale-[1.025] motion-reduce:transform-none;
 }
 .gallery-caption {
-  @apply pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 border-t border-border bg-bg/80 p-3 text-text opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 sm:p-4 motion-reduce:transform-none;
+  @apply flex items-start justify-between gap-3 pt-3 text-text sm:pt-4;
 }
 .gallery-caption-category {
-  @apply mb-2 text-[9px] uppercase tracking-[0.16em] text-text-secondary sm:text-[10px];
+  @apply mb-1 break-words text-xs tracking-wide text-text-secondary;
 }
 .gallery-caption-title {
-  @apply break-words font-heading text-xl leading-[1.1] sm:text-2xl;
-}
-.gallery-caption-details {
-  @apply mt-2 block text-[10px] tracking-[0.08em] text-text-secondary;
+  @apply break-words font-heading text-xl leading-tight sm:text-2xl;
 }
 .gallery-caption-arrow {
-  @apply mb-0.5 h-5 w-5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none;
+  @apply shrink-0 text-xl transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none;
 }
 .home-page {
   @apply pb-16 sm:pb-24;
@@ -277,6 +268,18 @@
 }
 .home-image-caption {
   @apply flex min-h-11 items-start justify-between gap-4 px-[var(--page-gutter)] py-4 font-heading text-xl leading-tight text-text sm:text-2xl lg:pl-0;
+}
+.home-discovery {
+  @apply mt-10 px-[var(--page-gutter)] sm:mt-16;
+}
+.home-discovery-title {
+  @apply mb-5 font-heading text-3xl leading-tight sm:text-4xl;
+}
+.home-discovery-links {
+  @apply flex flex-wrap gap-x-6 gap-y-4;
+}
+.home-discovery-link {
+  @apply flex min-h-16 min-w-0 flex-1 basis-full items-center justify-between gap-4 border-y border-border py-5 font-heading text-2xl leading-tight hover:border-text focus-visible:outline focus-visible:outline-offset-4 sm:basis-[14rem] sm:text-3xl;
 }
 .home-featured {
   @apply mt-14 px-[var(--page-gutter)] sm:mt-24;

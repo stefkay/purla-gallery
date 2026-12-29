@@ -1,7 +1,7 @@
 import type { SanityImage } from '@/types/image';
 import type { Locale, LocalizedString } from '@/types/locale';
 import type { CmsImage, Product } from '@/types/product';
-import { isUsableImage } from './catalog.ts';
+import { getGalleryDiscovery, isUsableImage } from './catalog.ts';
 
 export type HomepageSettings = {
   heroTitle?: LocalizedString | null;
@@ -20,6 +20,7 @@ export type HomepageProps = {
   heroProduct: Product | null;
   heroImage: SanityImage | null;
   featured: Product[];
+  discovery: ReturnType<typeof getGalleryDiscovery>;
   headline: string | null;
   description: string | null;
   hasProducts: boolean;
@@ -69,6 +70,7 @@ export function getHomepageProps(
     heroProduct,
     heroImage,
     featured: featured.length ? featured : automaticFeatured,
+    discovery: getGalleryDiscovery(products, locale),
     // These are optional UI-copy overrides, so use the same-language defaults
     // rather than displaying the other language when one translation is missing.
     headline: settings?.heroTitle?.[locale]?.trim() || null,

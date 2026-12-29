@@ -2,6 +2,7 @@ import type { Product } from '@/types/product';
 import { fetchGalleryProducts } from '@/sanity/lib/catalog';
 import {
   GALLERY_REVALIDATE_SECONDS,
+  getGalleryPath,
   getGallerySelection,
   getProductPath,
   getProductTitle,
@@ -11,6 +12,7 @@ import { useTranslation } from '@/utils/translation';
 import { getLocale, getLocalizedText } from '@/types/locale';
 import ProductCard from '@/components/ProductCard';
 import { useState } from 'react';
+import { useHydrated } from '@/hooks/useHydrated';
 import Link from 'next/link';
 import Image from 'next/image';
 import { urlFor } from '@/sanity/lib/imageUrl';
@@ -24,11 +26,15 @@ const Gallery = ({ products }: { products: Product[] }) => {
   const router = useRouter();
   const locale = getLocale(router.locale);
   const t = useTranslation();
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
+  const hydrated = useHydrated();
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const { categories, activeCategory, subcategories, activeSubcategory, filteredProducts } =
-    getGallerySelection(products, locale, selectedCategory, selectedSubcategory);
+    getGallerySelection(
+      products,
+      locale,
+      hydrated ? router.query.category : null,
+      hydrated ? router.query.subcategory : null
+    );
   const filters: [string | null, string][] = [[null, t.allPieces], ...categories.entries()];
 
   const subfilters: [string | null, string][] = [
@@ -36,65 +42,81 @@ const Gallery = ({ products }: { products: Product[] }) => {
     ...subcategories.entries(),
   ];
 
+  const gridClass =
+    filteredProducts.length === 1
+      ? ' gallery-grid--single'
+      : filteredProducts.length === 2
+        ? ' gallery-grid--pair'
+        : '';
+  const imageSizes =
+    filteredProducts.length === 1
+      ? '(max-width: 639px) 100vw, 576px'
+      : filteredProducts.length === 2
+        ? '(max-width: 479px) 100vw, 50vw'
+        : '(max-width: 479px) 100vw, (max-width: 1023px) 50vw, 33vw';
+
   return (
     <div className="gallery-page">
       <div className="gallery-heading">
-        <h1 className="mobile-menu-link sm:text-6xl">{t.gallery}</h1>
+        <h1 className="gallery-title">{t.gallery}</h1>
       </div>
-      <div className="gallery-toolbar">
-        {!!categories.size && (
-          <div className="flex min-w-0 flex-col gap-3">
-            <div role="group" aria-label={t.galleryFilters} className="gallery-filters">
-              {filters.map(([key, label]) => (
-                <button
-                  key={key === null ? 'all-pieces' : `category-${key}`}
-                  type="button"
-                  aria-pressed={activeCategory === key}
-                  onClick={() => {
-                    setSelectedCategory(key);
-                    setSelectedSubcategory(null);
-                  }}
-                  className={`gallery-filter-button ${activeCategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {!!subcategories.size && (
-              <div
-                role="group"
-                aria-label={t.gallerySubcategoryFilters}
-                className="gallery-filters"
-              >
-                {subfilters.map(([key, label]) => (
-                  <button
-                    key={key === null ? 'all-in-category' : `subcategory-${key}`}
-                    type="button"
-                    aria-pressed={activeSubcategory === key}
-                    onClick={() => setSelectedSubcategory(key)}
-                    className={`gallery-filter-button ${activeSubcategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
+      {products.length > 0 && (
+        <div className="gallery-toolbar">
+          {!!categories.size && (
+            <div className="flex min-w-0 flex-col gap-3">
+              <div role="group" aria-label={t.galleryFilters} className="gallery-filters">
+                {filters.map(([key, label]) => (
+                  <Link
+                    key={key === null ? 'all-pieces' : `category-${key}`}
+                    href={getGalleryPath(key)}
+                    shallow
+                    scroll={false}
+                    prefetch={false}
+                    aria-current={activeCategory === key ? 'true' : undefined}
+                    className={`gallery-filter-button ${activeCategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
                   >
                     {label}
-                  </button>
+                  </Link>
                 ))}
               </div>
-            )}
+              {!!subcategories.size && (
+                <div
+                  role="group"
+                  aria-label={t.gallerySubcategoryFilters}
+                  className="gallery-filters"
+                >
+                  {subfilters.map(([key, label]) => (
+                    <Link
+                      key={key === null ? 'all-in-category' : `subcategory-${key}`}
+                      href={getGalleryPath(activeCategory, key)}
+                      shallow
+                      scroll={false}
+                      prefetch={false}
+                      aria-current={activeSubcategory === key ? 'true' : undefined}
+                      className={`gallery-filter-button ${activeSubcategory === key ? 'gallery-filter-active' : 'gallery-filter-inactive'}`}
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          <div role="group" aria-label={t.galleryView} className="gallery-view-toggle">
+            {(['grid', 'list'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={view === mode}
+                onClick={() => setView(mode)}
+                className={`gallery-view-button ${view === mode ? 'gallery-filter-active' : 'gallery-view-inactive'}`}
+              >
+                {mode === 'grid' ? t.gridView : t.listView}
+              </button>
+            ))}
           </div>
-        )}
-        <div role="group" aria-label={t.galleryView} className="gallery-view-toggle">
-          {(['grid', 'list'] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              aria-pressed={view === mode}
-              onClick={() => setView(mode)}
-              className={`gallery-view-button ${view === mode ? 'gallery-filter-active' : 'gallery-view-inactive'}`}
-            >
-              {mode === 'grid' ? t.gridView : t.listView}
-            </button>
-          ))}
         </div>
-      </div>
+      )}
       <p role="status" className="gallery-count">
         {filteredProducts.length}{' '}
         {filteredProducts.length === 1 ? t.pieceCountSingle : t.pieceCount}
@@ -103,18 +125,13 @@ const Gallery = ({ products }: { products: Product[] }) => {
         key={`${view}-${activeCategory}-${activeSubcategory}`}
         className={
           view === 'grid'
-            ? 'gallery-results gallery-grid'
+            ? `gallery-results gallery-grid${gridClass}`
             : 'gallery-results border-t editorial-rule'
         }
       >
-        {filteredProducts.map((product, index) =>
+        {filteredProducts.map((product) =>
           view === 'grid' ? (
-            <ProductCard
-              key={product._id}
-              product={product}
-              locale={locale}
-              wide={filteredProducts.length >= 6 && index % 6 === 0}
-            />
+            <ProductCard key={product._id} product={product} locale={locale} sizes={imageSizes} />
           ) : (
             <Link
               key={product._id}
@@ -124,10 +141,16 @@ const Gallery = ({ products }: { products: Product[] }) => {
               <div className="gallery-index-image">
                 {product.images?.[0] && (
                   <Image
-                    src={urlFor(product.images[0]).width(240).height(300).url()}
-                    alt={product.images[0].alt || getProductTitle(product, locale)}
+                    src={urlFor(product.thumbnail ?? product.images[0])
+                      .width(240)
+                      .height(300)
+                      .url()}
+                    alt={
+                      (product.thumbnail ?? product.images[0]).alt ||
+                      getProductTitle(product, locale)
+                    }
                     fill
-                    sizes="96px"
+                    sizes="(max-width: 639px) 64px, 96px"
                     className="gallery-index-photo"
                   />
                 )}

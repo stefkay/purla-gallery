@@ -30,6 +30,7 @@ export default function Home({
   heroProduct,
   heroImage,
   featured,
+  discovery,
   headline,
   description,
   hasProducts,
@@ -86,6 +87,27 @@ export default function Home({
           heroPhoto
         )}
       </section>
+
+      {discovery.length > 0 && (
+        <section className="home-discovery" aria-labelledby="discovery-title">
+          <h2 id="discovery-title" className="home-discovery-title">
+            {t.exploreCategories}
+          </h2>
+          <div className="home-discovery-links">
+            {discovery.map(({ title, href }) => (
+              <Link key={href} href={href} className="group home-discovery-link">
+                <span className="min-w-0 break-words">{title}</span>
+                <span
+                  aria-hidden="true"
+                  className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                >
+                  ↗
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {featured.length > 0 && (
         <section className="home-featured" aria-labelledby="featured-title">
