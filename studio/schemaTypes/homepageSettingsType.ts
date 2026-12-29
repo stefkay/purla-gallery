@@ -59,5 +59,56 @@ export const homepageSettingsType = defineType({
       of: [{type: 'reference', to: [{type: 'product'}], weak: true}],
       validation: (rule) => rule.unique().max(3),
     },
+    {
+      name: 'story',
+      title: 'Behind the objects',
+      description:
+        'Optional section about the designer, materials or creative process. It appears only in languages with story text.',
+      type: 'object',
+      fields: [
+        {
+          name: 'title',
+          title: 'Section heading',
+          description: 'Leave empty to use the default heading for each language.',
+          type: 'object',
+          fields: [
+            {name: 'en', title: 'English', type: 'string', validation: (rule) => rule.max(90)},
+            {name: 'bg', title: 'Bulgarian', type: 'string', validation: (rule) => rule.max(90)},
+          ],
+        },
+        {
+          name: 'text',
+          title: 'Story',
+          description: 'One to three short paragraphs. Separate paragraphs with a blank line.',
+          type: 'object',
+          fields: [
+            {
+              name: 'en',
+              title: 'English',
+              type: 'text',
+              rows: 6,
+              validation: (rule) => rule.max(1200),
+            },
+            {
+              name: 'bg',
+              title: 'Bulgarian',
+              type: 'text',
+              rows: 6,
+              validation: (rule) => rule.max(1200),
+            },
+          ],
+        },
+        {
+          name: 'image',
+          title: 'Story image',
+          description: 'Optional: a photo of the studio, material or detail of a piece.',
+          type: 'image',
+          options: {hotspot: true},
+          fields: [
+            {name: 'alt', title: 'Alt text', type: 'string', validation: (rule) => rule.required()},
+          ],
+        },
+      ],
+    },
   ],
 })

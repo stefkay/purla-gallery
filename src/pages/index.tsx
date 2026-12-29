@@ -11,11 +11,17 @@ import { fetchHomepageSettings } from '@/sanity/lib/homepage';
 import { getHomepageProps, type HomepageProps } from '@/utils/homepage';
 import { GALLERY_REVALIDATE_SECONDS, getProductPath, getProductTitle } from '@/utils/catalog';
 import { urlFor } from '@/sanity/lib/imageUrl';
+import { getInquiryConfig } from '@/server/inquiry';
 
-export const getStaticProps: GetStaticProps<HomepageProps> = async ({ locale }) => {
+type HomePageProps = HomepageProps & { contactAvailable: boolean };
+
+export const getStaticProps: GetStaticProps<HomePageProps> = async ({ locale }) => {
   const [products, settings] = await Promise.all([fetchGalleryProducts(), fetchHomepageSettings()]);
   return {
-    props: getHomepageProps(products, settings, getLocale(locale)),
+    props: {
+      ...getHomepageProps(products, settings, getLocale(locale)),
+      contactAvailable: Boolean(getInquiryConfig()),
+    },
     revalidate: GALLERY_REVALIDATE_SECONDS,
   };
 };
@@ -27,7 +33,9 @@ export default function Home({
   headline,
   description,
   hasProducts,
-}: HomepageProps) {
+  story,
+  contactAvailable,
+}: HomePageProps) {
   const t = useTranslation();
   const { locale: rawLocale } = useRouter();
   const locale = getLocale(rawLocale);
@@ -82,7 +90,7 @@ export default function Home({
       {featured.length > 0 && (
         <section className="home-featured" aria-labelledby="featured-title">
           <div className="section-heading">
-            <h2 id="featured-title" className="home-featured-title">
+            <h2 id="featured-title" className="home-section-title">
               {t.selectedPieces}
             </h2>
             <Link href="/gallery" className="section-link">
@@ -132,6 +140,50 @@ export default function Home({
               );
             })}
           </div>
+        </section>
+      )}
+
+      {story && (
+        <section
+          className={story.image ? 'home-story home-story--with-image' : 'home-story'}
+          aria-labelledby="story-title"
+        >
+          {story.image && (
+            <div className="home-story-image">
+              <Image
+                src={urlFor(story.image).width(1400).height(1050).url()}
+                alt={story.image.alt ?? ''}
+                fill
+                sizes="(max-width: 1023px) 100vw, 52vw"
+                className="object-cover"
+              />
+            </div>
+          )}
+          <div className="home-story-copy">
+            <h2 id="story-title" className="home-section-title">
+              {story.title ?? t.homeStoryTitle}
+            </h2>
+            <div className="home-story-paragraphs">
+              {story.paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {contactAvailable && (
+        <section className="home-contact" aria-labelledby="home-contact-title">
+          <h2 id="home-contact-title" className="home-section-title">
+            {t.homeContactTitle}
+          </h2>
+          <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed sm:text-lg">
+            {t.contactIntro}
+          </p>
+          <Link href="/contact" className="editorial-cta">
+            {t.homeContactLink}
+            <span aria-hidden="true">↗</span>
+          </Link>
         </section>
       )}
     </div>
