@@ -10,12 +10,14 @@ interface ProductCardProps {
   product: Product;
   locale: Locale;
   sizes?: string;
+  headingLevel?: 'h2' | 'h3';
 }
 
 export default function ProductCard({
   product,
   locale,
   sizes = '(max-width: 639px) 50vw, 33vw',
+  headingLevel: Heading = 'h2',
 }: ProductCardProps) {
   const { images, category } = product;
   const t = useTranslation();
@@ -42,7 +44,7 @@ export default function ProductCard({
         <div className="gallery-caption">
           <div className="min-w-0">
             {categoryTitle && <p className="gallery-caption-category">{categoryTitle}</p>}
-            <h2 className="gallery-caption-title">{productTitle}</h2>
+            <Heading className="gallery-caption-title">{productTitle}</Heading>
           </div>
           <span aria-hidden="true" className="gallery-caption-arrow">
             ↗

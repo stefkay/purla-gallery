@@ -110,74 +110,95 @@
 .gallery-index-title {
   @apply break-words font-heading text-xl leading-tight sm:text-2xl;
 }
-.lightbox-grid {
-  @apply grid grid-cols-2 gap-2 sm:gap-3;
-}
-.lightbox-tile {
-  @apply relative aspect-[4/5] overflow-hidden bg-secondary text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-text;
-}
-.lightbox-thumbnail {
-  @apply scale-[1.06] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.1];
-}
 .lightbox-dialog {
-  @apply fixed inset-0 z-[60] flex items-center justify-center bg-text/95 p-4 sm:p-8;
+  @apply fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-black text-white;
+}
+.lightbox-dialog[open] {
+  @apply flex items-center justify-center;
+}
+.lightbox-dialog::backdrop {
+  background: black;
+}
+.lightbox-close,
+.lightbox-previous,
+.lightbox-next {
+  @apply absolute z-10 inline-flex h-12 w-12 items-center justify-center bg-black/70 text-white transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
 }
 .lightbox-close {
-  @apply absolute right-5 top-5 z-10 p-2 text-bg transition-opacity hover:opacity-60 focus:outline-none focus-visible:ring-1 focus-visible:ring-bg;
+  @apply right-3 top-3 sm:right-6 sm:top-6;
 }
 .lightbox-previous {
-  @apply absolute left-3 top-1/2 -translate-y-1/2 p-3 text-bg transition-opacity hover:opacity-60 focus:outline-none focus-visible:ring-1 focus-visible:ring-bg sm:left-8;
+  @apply left-1 top-1/2 -translate-y-1/2 sm:left-4;
 }
 .lightbox-next {
-  @apply absolute right-3 top-1/2 -translate-y-1/2 p-3 text-bg transition-opacity hover:opacity-60 focus:outline-none focus-visible:ring-1 focus-visible:ring-bg sm:right-8;
+  @apply right-1 top-1/2 -translate-y-1/2 sm:right-4;
 }
-.lightbox-photo {
-  @apply max-h-[88vh] w-auto max-w-[82vw] object-contain;
+.lightbox-stage {
+  @apply relative h-[calc(100%_-_8rem)] w-full sm:max-w-[calc(100%_-_8rem)];
 }
 .lightbox-counter {
-  @apply absolute bottom-5 left-1/2 -translate-x-1/2 text-xs tracking-[0.16em] text-bg/70;
+  @apply absolute bottom-5 left-1/2 -translate-x-1/2 text-sm tracking-widest text-white;
 }
 .detail-breadcrumb {
-  @apply mb-8 flex items-center justify-between border-b border-border pb-5;
+  @apply mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3 sm:mb-8;
 }
-.detail-back-link {
-  @apply text-xs tracking-[0.14em] text-text-secondary transition-colors hover:text-text;
+.detail-back-link,
+.detail-category-link {
+  @apply inline-flex min-h-11 items-center gap-2 break-words text-sm text-text-secondary transition-colors hover:text-text focus-visible:outline focus-visible:outline-offset-4;
+}
+.detail-category-link {
+  @apply min-w-0;
 }
 .detail-hero {
-  @apply grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.7fr)] lg:gap-20;
+  @apply grid items-start gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-[clamp(2rem,4vw,5rem)];
+}
+.detail-media {
+  @apply min-w-0;
 }
 .detail-hero-frame {
-  @apply relative aspect-[3/4] overflow-hidden bg-secondary;
+  @apply relative block aspect-square w-full cursor-zoom-in overflow-hidden bg-bg-secondary focus-visible:outline focus-visible:outline-offset-4 sm:aspect-[5/4];
+}
+.detail-expand {
+  @apply absolute bottom-4 right-4 inline-flex h-11 w-11 items-center justify-center bg-bg text-text transition-opacity group-hover:opacity-75;
+}
+.detail-image-strip {
+  @apply mt-4 flex flex-wrap gap-3;
+}
+.detail-thumbnail {
+  @apply relative h-20 w-20 shrink-0 overflow-hidden border border-transparent bg-bg-secondary opacity-75 transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-offset-4 aria-pressed:opacity-100;
+}
+.detail-thumbnail[aria-pressed="true"] {
+  @apply outline outline-1 outline-offset-2 outline-text;
 }
 .detail-information {
-  @apply flex flex-col justify-between lg:py-3;
+  @apply min-w-0 lg:py-4;
 }
 .detail-title {
-  @apply max-w-xl font-heading text-6xl leading-[0.88] sm:text-7xl lg:text-8xl;
+  @apply break-words font-heading text-[clamp(2.75rem,4.2vw,5rem)] leading-[0.98];
 }
 .detail-description {
-  @apply mt-8 max-w-md text-base leading-7 text-text-secondary;
+  @apply mt-6 max-w-xl whitespace-pre-line break-words text-base leading-relaxed text-text-secondary sm:text-lg;
+}
+.detail-inquiry {
+  @apply mt-8 w-full sm:max-w-sm;
 }
 .detail-metadata {
-  @apply mt-12 border-y border-border text-sm;
+  @apply mt-8 border-y border-border text-sm sm:mt-10 sm:text-base;
 }
 .detail-metadata-row {
-  @apply border-b border-border py-4 last:border-b-0;
+  @apply grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-4 border-b border-border py-4 last:border-b-0;
 }
-.detail-story {
-  @apply mt-20 border-t border-border pt-8 sm:mt-32;
+.detail-metadata-row dt {
+  @apply break-words text-text-secondary;
 }
-.detail-story-heading {
-  @apply mb-8 flex items-end justify-between gap-6;
-}
-.detail-story-hint {
-  @apply hidden max-w-xs text-right text-sm text-text-secondary sm:block;
+.detail-metadata-row dd {
+  @apply break-words text-text;
 }
 .detail-page {
   @apply px-[var(--page-gutter)] pb-24 pt-8 lg:pt-16;
 }
 .detail-navigation {
-  @apply mt-16 grid grid-cols-2 gap-8 border-y border-border py-8;
+  @apply mt-14 grid grid-cols-2 gap-4 border-y border-border py-6 sm:mt-20 sm:gap-8 sm:py-8;
 }
 .detail-navigation-link {
   @apply inline-flex max-w-full flex-col gap-3 break-words font-heading text-xl focus-visible:outline focus-visible:outline-offset-4;
