@@ -1,9 +1,14 @@
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowsPointingOutIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/outline';
 import { useTranslation } from '@/utils/translation';
 import { urlFor } from '@/sanity/lib/imageUrl';
-
-import { SanityImage } from '@/types/image';
+import type { SanityImage } from '@/types/image';
 
 type ImageLightboxProps = {
   images: SanityImage[];
@@ -12,153 +17,172 @@ type ImageLightboxProps = {
 
 export default function ImageLightbox({ images, title }: ImageLightboxProps) {
   const t = useTranslation();
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
+  const mainButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const activeImage = activeIndex === null ? undefined : images[activeIndex];
-  const isOpen = Boolean(activeImage);
+  const activeIndex = selectedIndex < images.length ? selectedIndex : 0;
+  const activeImage = images[activeIndex];
+  const multiple = images.length > 1;
 
-  const close = useCallback(() => setActiveIndex(null), []);
-  const showPrevious = useCallback(() => {
-    setActiveIndex((index) =>
-      index === null || !images.length ? null : (index - 1 + images.length) % images.length
+  function move(direction: -1 | 1) {
+    if (!multiple) return;
+    setSelectedIndex(
+      (index) => ((index < images.length ? index : 0) + direction + images.length) % images.length
     );
-  }, [images.length]);
-  const showNext = useCallback(() => {
-    setActiveIndex((index) => (index === null || !images.length ? null : (index + 1) % images.length));
-  }, [images.length]);
+  }
 
+  // Native modal dialogs provide top-layer rendering, Escape and background
+  // inertness without maintaining a separate manual focus trap.
   useEffect(() => {
-    if (!isOpen) return;
-
-    closeButtonRef.current?.focus();
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (['Escape', 'ArrowLeft', 'ArrowRight'].includes(event.key)) event.preventDefault();
-      if (event.key === 'Escape') close();
-      if (event.key === 'ArrowLeft') showPrevious();
-      if (event.key === 'ArrowRight') showNext();
-      if (event.key === 'Tab') {
-        const buttons = dialogRef.current?.querySelectorAll<HTMLButtonElement>('button');
-        if (!buttons?.length) return;
-        const first = buttons[0];
-        const last = buttons[buttons.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        }
-        if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
+    const dialog = dialogRef.current;
+    if (!isOpen || !dialog) return;
+    const trigger = mainButtonRef.current;
     const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
     document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', handleKeyDown);
+    closeButtonRef.current?.focus();
     return () => {
+      dialog.close();
+      touchStart.current = null;
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKeyDown);
-      triggerRef.current?.focus();
+      trigger?.focus({ preventScroll: true });
     };
-  }, [isOpen, close, showNext, showPrevious]);
+  }, [isOpen]);
+
+  if (!activeImage) return null;
+
+  const photoLabel = (index: number) =>
+    `${index + 1} / ${images.length} — ${images[index].alt || title}`;
 
   return (
-    <>
-      <div className="lightbox-grid">
-        {images.map((image, index) => (
-          <button
-            key={image._key || `${image.asset._ref}-${index}`}
-            type="button"
-            className="group lightbox-tile"
-            onClick={(event) => {
-              triggerRef.current = event.currentTarget;
-              setActiveIndex(index);
-            }}
-            aria-label={`${t.openImage} ${index + 1} / ${images.length}`}
-          >
-            <Image
-              src={urlFor(image).width(1100).height(1400).url()}
-              alt={image.alt || title}
-              fill
-              sizes="(max-width: 768px) 50vw, 33vw"
-              className="lightbox-thumbnail"
-            />
-          </button>
-        ))}
-      </div>
+    <div className="detail-media">
+      <button
+        ref={mainButtonRef}
+        type="button"
+        className="detail-hero-frame group"
+        onClick={() => setIsOpen(true)}
+        aria-haspopup="dialog"
+        aria-label={`${t.openImage} ${photoLabel(activeIndex)}`}
+      >
+        <Image
+          src={urlFor(activeImage).width(1600).fit('max').url()}
+          alt={activeImage.alt || title}
+          fill
+          preload={activeIndex === 0}
+          sizes="(max-width: 1023px) 100vw, 58vw"
+          className="object-contain"
+        />
+        <span className="detail-expand" aria-hidden="true">
+          <ArrowsPointingOutIcon className="h-5 w-5" />
+        </span>
+      </button>
 
-      {activeIndex !== null && activeImage && (
-        <div
-          ref={dialogRef}
-          className="lightbox-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${title} — ${t.imageViewer}`}
-          onTouchStart={(event) => {
-            if (event.touches.length === 1)
-              touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
-            else touchStart.current = null;
-          }}
-          onTouchEnd={(event) => {
-            const start = touchStart.current;
-            touchStart.current = null;
-            if (!start || !event.changedTouches[0]) return;
-            const dx = event.changedTouches[0].clientX - start.x;
-            const dy = event.changedTouches[0].clientY - start.y;
-            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-              if (dx < 0) showNext();
-              else showPrevious();
-            }
-          }}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) close();
-          }}
-        >
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={close}
-            className="lightbox-close"
-            aria-label={t.closeImageViewer}
-          >
-            <span className="text-2xl leading-none">×</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={showPrevious}
-            className="lightbox-previous"
-            aria-label={t.previousImage}
-          >
-            <span className="text-3xl leading-none">←</span>
-          </button>
-
-          <Image
-            src={urlFor(activeImage).width(1800).fit('max').url()}
-            alt={activeImage.alt || title}
-            width={1800}
-            height={1800}
-            sizes="90vw"
-            className="lightbox-photo"
-          />
-
-          <button
-            type="button"
-            onClick={showNext}
-            className="lightbox-next"
-            aria-label={t.nextImage}
-          >
-            <span className="text-3xl leading-none">→</span>
-          </button>
-
-          <p className="lightbox-counter">
-            {activeIndex + 1} / {images.length}
-          </p>
+      {multiple && (
+        <div className="detail-image-strip" role="group" aria-label={t.piecePhotos}>
+          {images.map((image, index) => (
+            <button
+              key={image._key || `${image.asset._ref}-${index}`}
+              type="button"
+              className="detail-thumbnail"
+              aria-pressed={activeIndex === index}
+              aria-label={`${t.selectImage} ${photoLabel(index)}`}
+              onClick={() => setSelectedIndex(index)}
+            >
+              <Image
+                src={urlFor(image).width(220).height(220).url()}
+                alt=""
+                fill
+                sizes="80px"
+                className="object-cover"
+              />
+            </button>
+          ))}
         </div>
       )}
-    </>
+
+      <dialog
+        ref={dialogRef}
+        className="lightbox-dialog"
+        aria-label={`${title} — ${t.imageViewer}`}
+        onCancel={(event) => {
+          event.preventDefault();
+          setIsOpen(false);
+        }}
+        onKeyDown={(event) => {
+          if (!multiple || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+          event.preventDefault();
+          move(event.key === 'ArrowLeft' ? -1 : 1);
+        }}
+        onTouchStart={(event) => {
+          touchStart.current =
+            event.touches.length === 1
+              ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+              : null;
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          if (!start || !event.changedTouches[0]) return;
+          const dx = event.changedTouches[0].clientX - start.x;
+          const dy = event.changedTouches[0].clientY - start.y;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
+        }}
+        onTouchCancel={() => {
+          touchStart.current = null;
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setIsOpen(false);
+        }}
+      >
+        {isOpen && (
+          <>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              className="lightbox-close"
+              onClick={() => setIsOpen(false)}
+              aria-label={t.closeImageViewer}
+            >
+              <XMarkIcon className="h-7 w-7" />
+            </button>
+            <div className="lightbox-stage">
+              <Image
+                src={urlFor(activeImage).width(2200).fit('max').url()}
+                alt={activeImage.alt || title}
+                fill
+                sizes="(max-width: 639px) 100vw, 85vw"
+                className="object-contain"
+              />
+            </div>
+            {multiple && (
+              <>
+                <button
+                  type="button"
+                  className="lightbox-previous"
+                  onClick={() => move(-1)}
+                  aria-label={t.previousImage}
+                >
+                  <ChevronLeftIcon className="h-6 w-6" />
+                </button>
+                <button
+                  type="button"
+                  className="lightbox-next"
+                  onClick={() => move(1)}
+                  aria-label={t.nextImage}
+                >
+                  <ChevronRightIcon className="h-6 w-6" />
+                </button>
+                <p className="lightbox-counter" aria-live="polite">
+                  {activeIndex + 1} / {images.length}
+                </p>
+              </>
+            )}
+          </>
+        )}
+      </dialog>
+    </div>
   );
 }

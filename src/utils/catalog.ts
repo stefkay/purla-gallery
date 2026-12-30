@@ -140,6 +140,31 @@ export function getGalleryPath(category: string | null = null, subcategory: stri
   return `/gallery?${query.toString()}`;
 }
 
+// A detail page can link back to its assigned filter without relying on
+// navigation history or locale-specific labels.
+export function getProductCategoryPath(product: Product) {
+  const category = getCategoryKey(product);
+  const root = getRootCategory(product);
+  return category && root
+    ? getGalleryPath(root._id, root._id === category ? null : category)
+    : null;
+}
+
+export function getProductFacts(product: Product) {
+  const facts = [
+    [
+      'materials',
+      product.materials
+        ?.map((material) => material.trim())
+        .filter(Boolean)
+        .join(' · '),
+    ],
+    ['size', product.size?.trim()],
+    ['productNumber', product.productNumber?.trim()],
+  ] as const;
+  return facts.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+}
+
 export function getGalleryDiscovery(products: Product[], locale: Locale) {
   const categories = getCategoryFilters(products, locale);
   if (categories.size > 1) {

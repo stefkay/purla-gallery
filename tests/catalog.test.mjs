@@ -9,6 +9,8 @@ import {
   getGalleryPath,
   getGalleryPaths,
   getProductPage,
+  getProductCategoryPath,
+  getProductFacts,
   getProductPath,
   getProductTitle,
   GALLERY_REVALIDATE_SECONDS,
@@ -428,4 +430,47 @@ test('shareable gallery URLs preserve stable IDs and reject ambiguous or stale s
   );
   assert.equal(selected.activeCategory, 'jewelry');
   assert.equal(selected.categories.get('jewelry'), 'Бижута');
+});
+
+test('detail category breadcrumb links to the current eligible category hierarchy', () => {
+  const products = eligibleProducts([
+    document('stud-piece', { category: stud }),
+    document('root-piece', { category: furnitureRoot }),
+    document('invalid-parent', {
+      category: { ...drop, parent: { ...jewelryRoot, hasParent: true } },
+    }),
+    document('uncategorized', { category: null }),
+    document('untitled-category', {
+      category: { _id: 'missing-title', title: { en: '', bg: ' ' } },
+    }),
+  ]);
+  assert.equal(getProductCategoryPath(products[0]), '/gallery?category=jewelry&subcategory=stud');
+  assert.equal(
+    getGallerySelection(products, 'bg', 'jewelry', 'stud').filteredProducts[0]._id,
+    'stud-piece'
+  );
+  assert.equal(getProductCategoryPath(products[1]), '/gallery?category=furniture');
+  assert.equal(getProductCategoryPath(products[2]), '/gallery?category=drop');
+  assert.equal(getProductCategoryPath(products[3]), null);
+  assert.equal(getProductCategoryPath(products[4]), null);
+});
+
+test('detail facts omit absent and blank fields, retaining meaningful labels and trimmed values', () => {
+  const [piece, sparse] = eligibleProducts([
+    document('complete', {
+      materials: [' Genuine leather ', ' ', 'Steel'],
+      size: ' 12 × 6 mm ',
+      productNumber: ' PRL-001 ',
+    }),
+    document('sparse', { materials: ['  '], size: ' ', productNumber: null }),
+  ]);
+  assert.deepEqual(getProductFacts(piece), [
+    { label: 'materials', value: 'Genuine leather · Steel' },
+    { label: 'size', value: '12 × 6 mm' },
+    { label: 'productNumber', value: 'PRL-001' },
+  ]);
+  assert.deepEqual(getProductFacts(sparse), []);
+  assert.deepEqual(getProductFacts({ ...sparse, size: '12 mm' }), [
+    { label: 'size', value: '12 mm' },
+  ]);
 });

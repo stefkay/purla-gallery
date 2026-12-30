@@ -1,7 +1,13 @@
 import { fetchGalleryProducts } from '@/sanity/lib/catalog';
-import { getGalleryPaths, getProductPage, getProductPath, getProductTitle, type ProductPageProps } from '@/utils/catalog';
-import { urlFor } from '@/sanity/lib/imageUrl';
-import Image from 'next/image';
+import {
+  getGalleryPaths,
+  getProductCategoryPath,
+  getProductFacts,
+  getProductPage,
+  getProductPath,
+  getProductTitle,
+  type ProductPageProps,
+} from '@/utils/catalog';
 import Link from 'next/link';
 import { getLocale, getLocalizedText } from '@/types/locale';
 import { GetStaticPaths, GetStaticProps } from 'next';
@@ -10,94 +16,88 @@ import { useRouter } from 'next/router';
 import { useTranslation } from '@/utils/translation';
 import ProductCard from '@/components/ProductCard';
 import ImageLightbox from '@/components/ImageLightbox';
+import { getInquiryConfig } from '@/server/inquiry';
+
+type DetailPageProps = ProductPageProps & { contactAvailable: boolean };
 
 export const getStaticPaths: GetStaticPaths = async () => {
   return getGalleryPaths(await fetchGalleryProducts());
 };
 
-export const getStaticProps: GetStaticProps<ProductPageProps> = async ({ params }) => {
-  return getProductPage(await fetchGalleryProducts(), params?.slug);
+export const getStaticProps: GetStaticProps<DetailPageProps> = async ({ params }) => {
+  const result = getProductPage(await fetchGalleryProducts(), params?.slug);
+  if (!('props' in result)) return result;
+  return {
+    ...result,
+    props: { ...(await result.props), contactAvailable: Boolean(getInquiryConfig()) },
+  };
 };
 
-export default function ProductPage({ product, previous, next, related }: ProductPageProps) {
+export default function ProductPage({
+  product,
+  previous,
+  next,
+  related,
+  contactAvailable,
+}: DetailPageProps) {
   const router = useRouter();
   const locale = getLocale(router.locale);
   const t = useTranslation();
   const title = getProductTitle(product, locale);
   const description = getLocalizedText(product.description, locale);
   const category = getLocalizedText(product.category?.title, locale);
-  const image = product.images?.[0];
-  const metadata = [
-    product.size ? `${t.size}: ${product.size}` : null,
-    product.materials?.length ? product.materials.join(' · ') : null,
-  ].filter(Boolean);
+  const categoryPath = getProductCategoryPath(product);
+  const facts = getProductFacts(product);
 
   return (
     <>
       <ProductSEO product={product} locale={locale} />
 
       <article className="detail-page">
-        <div className="detail-breadcrumb">
+        <nav className="detail-breadcrumb" aria-label={t.pieceBreadcrumb}>
           <Link href="/gallery" className="detail-back-link">
             ← {t.gallery}
           </Link>
-          <span className="eyebrow">{category || 'Purla Gallery'}</span>
-        </div>
+          {category && categoryPath && (
+            <Link href={categoryPath} className="detail-category-link">
+              <span className="min-w-0 break-words">{category}</span>
+              <span aria-hidden="true" className="shrink-0">
+                ↗
+              </span>
+            </Link>
+          )}
+        </nav>
 
         <div className="detail-hero">
-          <div className="lg:max-w-[760px]">
-            {image && (
-              <div className="detail-hero-frame">
-                <Image
-                  src={urlFor(image).width(1600).height(2000).url()}
-                  alt={image.alt || title}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 65vw"
-                  priority
-                  className="object-cover"
-                />
-              </div>
-            )}
-          </div>
+          <ImageLightbox key={product._id} images={product.images} title={title} />
 
           <div className="detail-information">
-            <div>
-              {product.productNumber && <p className="eyebrow mb-5">{product.productNumber}</p>}
-              <h1 className="detail-title">{title}</h1>
-              {description && <p className="detail-description">{description}</p>}
-            </div>
+            <h1 className="detail-title">{title}</h1>
+            {description && <p className="detail-description">{description}</p>}
 
-            {metadata.length > 0 && (
+            {contactAvailable && (
+              <Link
+                href={{ pathname: '/contact', query: { piece: product._id } }}
+                className="detail-inquiry inquiry-button"
+              >
+                <span>{t.inquireAboutPiece}</span>
+                <span aria-hidden="true">↗</span>
+              </Link>
+            )}
+
+            {facts.length > 0 && (
               <dl className="detail-metadata">
-                {metadata.map((item) => (
-                  <div key={item} className="detail-metadata-row">
-                    <dd className="text-text-secondary">{item}</dd>
+                {facts.map(({ label, value }) => (
+                  <div key={label} className="detail-metadata-row">
+                    <dt>{t[label]}</dt>
+                    <dd>{value}</dd>
                   </div>
                 ))}
               </dl>
             )}
-            <div className="mt-8">
-              <Link
-                href={{ pathname: '/contact', query: { piece: product._id } }}
-                className="inquiry-button"
-              >
-                {t.inquireAboutPiece} <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
           </div>
         </div>
 
-        {product.images?.length > 0 && (
-          <section className="detail-story" aria-labelledby="image-story-title">
-            <div className="detail-story-heading">
-              <h2 id="image-story-title" className="section-title">
-                {t.gallery}
-              </h2>
-              <p className="detail-story-hint">{t.imageStoryHint}</p>
-            </div>
-            <ImageLightbox key={product._id} images={product.images} title={title} />
-          </section>
-        )}
         {(previous || next) && (
           <nav aria-label={t.pieceNavigation} className="detail-navigation">
             <div>
@@ -123,9 +123,15 @@ export default function ProductPage({ product, previous, next, related }: Produc
             <h2 id="related-title" className="mb-8 font-heading text-3xl">
               {t.relatedPieces}
             </h2>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-8 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:gap-x-6">
               {related.map((piece) => (
-                <ProductCard key={piece._id} product={piece} locale={locale} />
+                <ProductCard
+                  key={piece._id}
+                  product={piece}
+                  locale={locale}
+                  headingLevel="h3"
+                  sizes="(max-width: 479px) 100vw, (max-width: 639px) 50vw, 33vw"
+                />
               ))}
             </div>
           </section>
