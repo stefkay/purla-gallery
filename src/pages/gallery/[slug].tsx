@@ -12,13 +12,14 @@ import Link from 'next/link';
 import { getLocale, getLocalizedText } from '@/types/locale';
 import { GetStaticPaths, GetStaticProps } from 'next';
 import ProductSEO from '@/components/ProductSEO';
+import { getIndexableOrigin } from '@/utils/seo';
 import { useRouter } from 'next/router';
 import { useTranslation } from '@/utils/translation';
 import ProductCard from '@/components/ProductCard';
 import ImageLightbox from '@/components/ImageLightbox';
 import { getInquiryConfig } from '@/server/inquiry';
 
-type DetailPageProps = ProductPageProps & { contactAvailable: boolean };
+type DetailPageProps = ProductPageProps & { contactAvailable: boolean; siteOrigin: string | null };
 
 export const getStaticPaths: GetStaticPaths = async () => {
   return getGalleryPaths(await fetchGalleryProducts());
@@ -29,7 +30,11 @@ export const getStaticProps: GetStaticProps<DetailPageProps> = async ({ params }
   if (!('props' in result)) return result;
   return {
     ...result,
-    props: { ...(await result.props), contactAvailable: Boolean(getInquiryConfig()) },
+    props: {
+      ...(await result.props),
+      contactAvailable: Boolean(getInquiryConfig()),
+      siteOrigin: getIndexableOrigin(),
+    },
   };
 };
 
@@ -39,6 +44,7 @@ export default function ProductPage({
   next,
   related,
   contactAvailable,
+  siteOrigin,
 }: DetailPageProps) {
   const router = useRouter();
   const locale = getLocale(router.locale);
@@ -51,7 +57,7 @@ export default function ProductPage({
 
   return (
     <>
-      <ProductSEO product={product} locale={locale} />
+      <ProductSEO product={product} locale={locale} siteOrigin={siteOrigin} />
 
       <article className="detail-page">
         <nav className="detail-breadcrumb" aria-label={t.pieceBreadcrumb}>

@@ -71,6 +71,11 @@ The proposed structure is intentionally close to today's code. Move files only w
 - Keep the promotional banner optional and respect its enabled state, dates and safe links. Inactive banners must leave no empty space.
 - Keep homepage configuration small and explicit, not a generic page builder. The fixed, optional published `homepageSettings` singleton supplies the hero copy in BG/EN, an optional hero piece or editorial image, and up to three ordered selected-piece references. Resolve weak piece references only against the eligible published catalog; missing, draft-only and incomplete references cannot link to unavailable pieces. With no valid custom selection, use the existing automatic selection. Text overrides fall back to the default UI copy in the current locale. A standalone editorial image has no product caption or product link. If a linked hero becomes ineligible, fall back to the automatic hero. No production seed/migration is required; retain the shared published client and ISR interval. The same document accepts an optional localized story title and plain-text paragraphs plus one optional editorial image. Hide the story when the active locale has no body text; without an eligible image, use a text-only layout. A separate homepage contact invitation uses the existing server-side inquiry configuration and serializes only an availability boolean; it links to Contact without duplicating the form. See [homepage editing](../studio/README.md#manage-the-homepage).
 
+### Search and link previews
+
+- A shared PageSEO component defines localized title, description, canonical, reciprocal language alternatives and social preview metadata. Canonical URLs use only the explicitly configured HTTPS production origin; gallery filters and inquiry query strings do not create new indexable routes. Site origin is serialized by the existing static props, not derived from browser state.
+- Preview/local/unconfigured builds use noindex in the head and response header. The root sitemap and robots endpoints reuse the existing published catalog, with short caching and no fabricated modification dates. See [production SEO configuration](SEO.md).
+
 ### Styling and presentation
 
 - `theme.css` is the authoritative CSS token source; preserve the active palette and typography.
