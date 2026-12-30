@@ -1,5 +1,6 @@
 import type { GetStaticProps } from 'next';
-import Head from 'next/head';
+import PageSEO from '@/components/PageSEO';
+import { getIndexableOrigin } from '@/utils/seo';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import InquiryForm from '@/components/InquiryForm';
@@ -12,7 +13,12 @@ import { GALLERY_REVALIDATE_SECONDS, getProductPath } from '@/utils/catalog';
 import { useTranslation } from '@/utils/translation';
 
 type Piece = { _id: string; title: LocalizedString; path: string; reference: string | null };
-type ContactProps = { pieces: Piece[]; siteKey: string | null; testMode: boolean };
+type ContactProps = {
+  pieces: Piece[];
+  siteKey: string | null;
+  testMode: boolean;
+  siteOrigin: string | null;
+};
 
 export const getStaticProps: GetStaticProps<ContactProps> = async () => {
   const settings = getInquiryConfig();
@@ -23,12 +29,17 @@ export const getStaticProps: GetStaticProps<ContactProps> = async () => {
     reference: product.productNumber ?? null,
   }));
   return {
-    props: { pieces, siteKey: settings?.siteKey ?? null, testMode: settings?.mode === 'test' },
+    props: {
+      pieces,
+      siteKey: settings?.siteKey ?? null,
+      testMode: settings?.mode === 'test',
+      siteOrigin: getIndexableOrigin(),
+    },
     revalidate: GALLERY_REVALIDATE_SECONDS,
   };
 };
 
-export default function Contact({ pieces, siteKey, testMode }: ContactProps) {
+export default function Contact({ pieces, siteKey, testMode, siteOrigin }: ContactProps) {
   const router = useRouter();
   const locale = getLocale(router.locale);
   const t = useTranslation();
@@ -40,12 +51,13 @@ export default function Contact({ pieces, siteKey, testMode }: ContactProps) {
   const disabled = !ready || unknownPiece || !siteKey;
   return (
     <>
-      <Head>
-        <title>Purla — {t.contact}</title>
-        <meta name="description" content={t.contactIntro} />
-        <meta property="og:title" key="og:title" content={`Purla — ${t.contact}`} />
-        <meta property="og:description" key="og:description" content={t.contactIntro} />
-      </Head>
+      <PageSEO
+        title={`${t.contact} | Purla`}
+        description={t.contactIntro}
+        path="/contact"
+        locale={locale}
+        siteOrigin={siteOrigin}
+      />
       <section className="contact-page">
         <div className="max-w-lg">
           <h1 className="section-title">{t.contact}</h1>

@@ -7,8 +7,6 @@ class MyDocument extends Document {
         <Head>
           {/* Meta tags */}
           <meta charSet="UTF-8" />
-          <meta name="keywords" content="handmade, earrings, Purla, accessories, leather" />
-          <meta name="author" content="Purla Index" />
           {/* Favicon */}
           <link rel="icon" href="/purla_logo.svg" />
 
@@ -18,8 +16,6 @@ class MyDocument extends Document {
             href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap"
             rel="stylesheet"
           />
-
-          <meta name="twitter:card" content="summary_large_image" />
         </Head>
         <body>
           <Main />

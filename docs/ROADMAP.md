@@ -116,7 +116,8 @@ Approved visual direction: evolve the existing editorial minimalism with a full-
 
 - [ ] Extend the current editorial homepage with selected pieces, craftsmanship/brand story and a contact invitation; use original content and hide optional empty sections.
 - [ ] Add minimal Sanity fields only for approved content needs; retain optional promotional banner and dynamic category visibility.
-- [ ] Verify image quality/optimization, SEO (including canonical URLs, language alternatives, sitemap/robots where appropriate), accessibility and mobile performance.
+- [x] Implement shared localized SEO metadata, social previews, canonical/alternate URLs, robots and published catalog sitemap. See [SEO setup](SEO.md).
+- [ ] Verify SEO on the approved production domain, image quality/optimization, accessibility and mobile performance.
 - [ ] Review domain, hosting, email authentication, account security, backup and privacy requirements; agree on analytics only if needed.
 - [ ] Perform final production-readiness review with the owner before deployment.
 

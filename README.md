@@ -41,6 +41,10 @@ The web build and its dependency install no longer install or build Sanity Studi
 
 Sending is disabled unless explicitly configured. See [inquiry setup](docs/INQUIRIES.md) for localhost testing with your Gmail, Resend, Turnstile and the required Vercel firewall rule before production activation. No private credentials are required by the PR checks.
 
+### Search and launch
+
+See [technical SEO and launch checklist](docs/SEO.md). Only a configured Vercel production origin is indexable; preview and local builds remain noindex.
+
 ### Studio development and checks
 
 ```bash

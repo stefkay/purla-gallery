@@ -2,7 +2,8 @@ import { useTranslation } from '@/utils/translation';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Image from 'next/image';
-import Head from 'next/head';
+import PageSEO from '@/components/PageSEO';
+import { getIndexableOrigin } from '@/utils/seo';
 import type { GetStaticProps } from 'next';
 import type { Product } from '@/types/product';
 import { getLocale } from '@/types/locale';
@@ -13,7 +14,7 @@ import { GALLERY_REVALIDATE_SECONDS, getProductPath, getProductTitle } from '@/u
 import { urlFor } from '@/sanity/lib/imageUrl';
 import { getInquiryConfig } from '@/server/inquiry';
 
-type HomePageProps = HomepageProps & { contactAvailable: boolean };
+type HomePageProps = HomepageProps & { contactAvailable: boolean; siteOrigin: string | null };
 
 export const getStaticProps: GetStaticProps<HomePageProps> = async ({ locale }) => {
   const [products, settings] = await Promise.all([fetchGalleryProducts(), fetchHomepageSettings()]);
@@ -21,6 +22,7 @@ export const getStaticProps: GetStaticProps<HomePageProps> = async ({ locale }) 
     props: {
       ...getHomepageProps(products, settings, getLocale(locale)),
       contactAvailable: Boolean(getInquiryConfig()),
+      siteOrigin: getIndexableOrigin(),
     },
     revalidate: GALLERY_REVALIDATE_SECONDS,
   };
@@ -36,6 +38,7 @@ export default function Home({
   hasProducts,
   story,
   contactAvailable,
+  siteOrigin,
 }: HomePageProps) {
   const t = useTranslation();
   const { locale: rawLocale } = useRouter();
@@ -56,10 +59,31 @@ export default function Home({
 
   return (
     <div className="home-page">
-      <Head>
-        <title>{t.siteTitle}</title>
-        <meta name="description" content={t.siteDescription} />
-      </Head>
+      <PageSEO
+        title={t.siteTitle}
+        description={t.siteDescription}
+        path="/"
+        locale={locale}
+        siteOrigin={siteOrigin}
+        image={
+          heroImage
+            ? {
+                url: urlFor(heroImage).width(1200).url(),
+                alt: heroImage.alt || (heroProduct ? title(heroProduct) : t.siteTitle),
+              }
+            : undefined
+        }
+        structuredData={
+          siteOrigin && locale === 'en'
+            ? {
+                '@context': 'https://schema.org',
+                '@type': 'WebSite',
+                name: 'Purla',
+                url: siteOrigin + '/',
+              }
+            : undefined
+        }
+      />
       <section className={heroImage ? 'home-hero home-hero--with-image' : 'home-hero'}>
         <div className="home-hero-copy">
           <h1 className="home-title">{headline ?? t.homeHeadline}</h1>

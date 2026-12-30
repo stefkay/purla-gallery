@@ -1,4 +1,6 @@
 import type { Product } from '@/types/product';
+import PageSEO from '@/components/PageSEO';
+import { getIndexableOrigin } from '@/utils/seo';
 import { fetchGalleryProducts } from '@/sanity/lib/catalog';
 import {
   GALLERY_REVALIDATE_SECONDS,
@@ -19,13 +21,17 @@ import { urlFor } from '@/sanity/lib/imageUrl';
 
 export async function getStaticProps() {
   const products = await fetchGalleryProducts();
-  return { props: { products }, revalidate: GALLERY_REVALIDATE_SECONDS };
+  return {
+    props: { products, siteOrigin: getIndexableOrigin() },
+    revalidate: GALLERY_REVALIDATE_SECONDS,
+  };
 }
 
-const Gallery = ({ products }: { products: Product[] }) => {
+const Gallery = ({ products, siteOrigin }: { products: Product[]; siteOrigin: string | null }) => {
   const router = useRouter();
   const locale = getLocale(router.locale);
   const t = useTranslation();
+  const cover = products[0]?.thumbnail ?? products[0]?.images[0];
   const hydrated = useHydrated();
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const { categories, activeCategory, subcategories, activeSubcategory, filteredProducts } =
@@ -57,6 +63,21 @@ const Gallery = ({ products }: { products: Product[] }) => {
 
   return (
     <div className="gallery-page">
+      <PageSEO
+        title={t.galleryMetaTitle}
+        description={t.galleryMetaDescription}
+        path="/gallery"
+        locale={locale}
+        siteOrigin={siteOrigin}
+        image={
+          cover
+            ? {
+                url: urlFor(cover).width(1200).url(),
+                alt: cover.alt || getProductTitle(products[0], locale),
+              }
+            : undefined
+        }
+      />
       <div className="gallery-heading">
         <h1 className="gallery-title">{t.gallery}</h1>
       </div>
