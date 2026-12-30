@@ -13,7 +13,7 @@ export default function Layout({ children }: LayoutProps) {
   return (
     <div className="flex flex-col min-h-screen">
       <Head>
-        <title>Purla — {t.gallery}</title>
+        <title>{`Purla — ${t.gallery}`}</title>
         <meta property="og:title" key="og:title" content={t.siteTitle} />
         <meta property="og:description" key="og:description" content={t.siteDescription} />
       </Head>

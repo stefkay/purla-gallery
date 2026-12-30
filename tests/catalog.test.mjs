@@ -5,6 +5,8 @@ import {
   eligibleProducts,
   getCategoryFilters,
   getGallerySelection,
+  getGalleryDiscovery,
+  getGalleryPath,
   getGalleryPaths,
   getProductPage,
   getProductPath,
@@ -345,4 +347,85 @@ test('related pieces remain in the exact assigned category, not all children of 
     getProductPage(products, 'stud-one').props.related.map((p) => p._id),
     ['stud-two']
   );
+});
+
+test('homepage discovery uses ordered populated roots, or children when only one root exists', () => {
+  const jewelry = eligibleProducts([
+    document('drop-piece', { category: drop }),
+    document('stud-piece', { category: stud }),
+    document('uncategorized', { category: null }),
+  ]);
+  assert.deepEqual(getGalleryDiscovery(jewelry, 'en'), [
+    { title: 'Stud Earrings', href: '/gallery?category=jewelry&subcategory=stud' },
+    { title: 'Drop Earrings', href: '/gallery?category=jewelry&subcategory=drop' },
+  ]);
+  assert.deepEqual(
+    getGalleryDiscovery(jewelry, 'bg').map((item) => item.title),
+    ['Обеци на щифт', 'Висящи обеци']
+  );
+  assert.deepEqual(
+    getGalleryDiscovery(
+      [...jewelry, ...eligibleProducts([document('chair', { category: furnitureRoot })])],
+      'en'
+    ),
+    [
+      { title: 'Jewelry', href: '/gallery?category=jewelry' },
+      { title: 'Furniture', href: '/gallery?category=furniture' },
+    ]
+  );
+  assert.deepEqual(
+    getGalleryDiscovery(
+      jewelry.filter((p) => p._id !== 'drop-piece'),
+      'en'
+    ),
+    []
+  );
+  assert.deepEqual(getGalleryDiscovery([], 'en'), []);
+  assert.deepEqual(
+    getGalleryDiscovery(
+      eligibleProducts([document('incomplete', { category: furnitureRoot, images: [] })]),
+      'en'
+    ),
+    []
+  );
+});
+
+test('shareable gallery URLs preserve stable IDs and reject ambiguous or stale selections', () => {
+  for (const [category, subcategory] of [
+    ['id.with.dots', 'a+b & c'],
+    ['бижута', 'обеци'],
+  ]) {
+    const url = new URL(getGalleryPath(category, subcategory), 'https://example.invalid');
+    assert.equal(url.pathname, '/gallery');
+    assert.equal(url.searchParams.get('category'), category);
+    assert.equal(url.searchParams.get('subcategory'), subcategory);
+  }
+  assert.equal(getGalleryPath(null, 'stud'), '/gallery');
+  assert.equal(getGalleryPath('jewelry'), '/gallery?category=jewelry');
+  const products = eligibleProducts([
+    document('stud-piece', { category: stud }),
+    document('drop-piece', { category: drop }),
+    document('chair', { category: furnitureRoot }),
+  ]);
+  for (const invalid of [['jewelry'], ['jewelry', 'furniture'], 'removed', {}, '']) {
+    const selection = getGallerySelection(products, 'en', invalid, 'stud');
+    assert.equal(selection.activeCategory, null);
+    assert.equal(selection.activeSubcategory, null);
+    assert.deepEqual(selection.filteredProducts, products);
+  }
+  const invalidChild = getGallerySelection(products, 'en', 'jewelry', ['stud', 'drop']);
+  assert.equal(invalidChild.activeSubcategory, null);
+  assert.deepEqual(
+    invalidChild.filteredProducts.map((p) => p._id),
+    ['stud-piece', 'drop-piece']
+  );
+  const url = new URL(getGalleryDiscovery(products, 'en')[0].href, 'https://example.invalid');
+  const selected = getGallerySelection(
+    products,
+    'bg',
+    url.searchParams.get('category'),
+    url.searchParams.get('subcategory')
+  );
+  assert.equal(selected.activeCategory, 'jewelry');
+  assert.equal(selected.categories.get('jewelry'), 'Бижута');
 });
