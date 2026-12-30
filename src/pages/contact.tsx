@@ -1,3 +1,4 @@
+import { BRAND } from '@/config/brand';
 import type { GetStaticProps } from 'next';
 import PageSEO from '@/components/PageSEO';
 import { getIndexableOrigin } from '@/utils/seo';
@@ -52,7 +53,7 @@ export default function Contact({ pieces, siteKey, testMode, siteOrigin }: Conta
   return (
     <>
       <PageSEO
-        title={`${t.contact} | Purla`}
+        title={`${t.contact} | ${BRAND.name}`}
         description={t.contactIntro}
         path="/contact"
         locale={locale}

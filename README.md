@@ -41,6 +41,12 @@ The web build and its dependency install no longer install or build Sanity Studi
 
 Sending is disabled unless explicitly configured. See [inquiry setup](docs/INQUIRIES.md) for localhost testing with your Gmail, Resend, Turnstile and the required Vercel firewall rule before production activation. No private credentials are required by the PR checks.
 
+### Brand identity
+
+The public display name, light/dark logo paths and favicon are in [`src/config/brand.ts`](src/config/brand.ts). Set `BRAND.name` to change the default public name across both languages, the footer, logo alt text, page titles, Open Graph and structured data. Locale messages use `{brand}` and are resolved when the dictionaries are loaded.
+
+A rebrand also requires replacing the logo artwork (both themes and favicon), reviewing any manually authored Sanity text/SEO overrides and the separate Studio display title (`studio/sanity.config.ts`). Domain/canonical configuration, mail sender, CMS project and item slugs are independent; do not rename or migrate those automatically.
+
 ### Search and launch
 
 See [technical SEO and launch checklist](docs/SEO.md). Only a configured Vercel production origin is indexable; preview and local builds remain noindex.

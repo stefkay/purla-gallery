@@ -1,3 +1,4 @@
+import { BRAND } from '@/config/brand';
 import { useTranslation } from '@/utils/translation';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
@@ -78,7 +79,7 @@ export default function Home({
             ? {
                 '@context': 'https://schema.org',
                 '@type': 'WebSite',
-                name: 'Purla',
+                name: BRAND.name,
                 url: siteOrigin + '/',
               }
             : undefined

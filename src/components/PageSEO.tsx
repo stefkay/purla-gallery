@@ -1,3 +1,4 @@
+import { BRAND } from '@/config/brand';
 import Head from 'next/head';
 import type { Locale } from '@/types/locale';
 import { getAlternateUrls, getLocalizedUrl } from '@/utils/seo';
@@ -39,7 +40,7 @@ export default function PageSEO({
           <link rel="alternate" hrefLang={lang} href={url} key={`hreflang-${lang}`} />
         ))}
       <meta property="og:type" key="og:type" content="website" />
-      <meta property="og:site_name" key="og:site_name" content="Purla" />
+      <meta property="og:site_name" key="og:site_name" content={BRAND.name} />
       <meta property="og:title" key="og:title" content={title} />
       <meta property="og:description" key="og:description" content={description} />
       <meta property="og:locale" key="og:locale" content={locale === 'bg' ? 'bg_BG' : 'en_GB'} />

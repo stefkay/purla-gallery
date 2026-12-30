@@ -1,3 +1,4 @@
+import { BRAND } from '@/config/brand';
 import PageSEO from '@/components/PageSEO';
 import { urlFor } from '@/sanity/lib/imageUrl';
 import type { Product } from '@/types/product';
@@ -15,7 +16,7 @@ interface ProductSEOProps {
 export default function ProductSEO({ product, locale, siteOrigin }: ProductSEOProps) {
   const t = useTranslation();
   const title = getProductTitle(product, locale);
-  const metaTitle = getLocalizedText(product.metaTitle, locale) ?? `${title} | Purla`;
+  const metaTitle = getLocalizedText(product.metaTitle, locale) ?? `${title} | ${BRAND.name}`;
   const description =
     getLocalizedText(product.metaDescription, locale) ??
     getLocalizedText(product.description, locale) ??
@@ -33,7 +34,7 @@ export default function ProductSEO({ product, locale, siteOrigin }: ProductSEOPr
     sku: product.productNumber || undefined,
     image: [...new Set(images)],
     description,
-    brand: { '@type': 'Brand', name: 'Purla' },
+    brand: { '@type': 'Brand', name: BRAND.name },
     url: siteOrigin ? getLocalizedUrl(siteOrigin, path, locale) : undefined,
   };
 
