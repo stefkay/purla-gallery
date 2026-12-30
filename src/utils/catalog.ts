@@ -1,6 +1,13 @@
 import type { GetStaticPropsResult } from 'next';
 import type { SanityImage } from '@/types/image';
-import type { CategorySummary, CmsImage, CmsProduct, Product } from '@/types/product';
+import type {
+  CategorySummary,
+  CmsImage,
+  CmsProduct,
+  PieceCard,
+  PieceLink,
+  Product,
+} from '@/types/product';
 import { getLocalizedText, supportedLocales, type Locale } from '../types/locale.ts';
 
 export const GALLERY_REVALIDATE_SECONDS = 60;
@@ -51,20 +58,34 @@ export function eligibleProducts(documents: CmsProduct[]): Product[] {
   return products;
 }
 
-export function getProductTitle(product: Product, locale: Locale) {
+export function getProductTitle(product: Pick<Product, 'title' | 'slug'>, locale: Locale) {
   return getLocalizedText(product.title, locale) ?? product.slug.current;
 }
 
-export function getProductPath(product: Product) {
+export function getProductPath(product: Pick<Product, 'slug'>) {
   return `/gallery/${encodeURIComponent(product.slug.current)}`;
 }
 
-export function getCategoryKey(product: Product) {
+export function toPieceLink(product: Product): PieceLink {
+  return { _id: product._id, slug: product.slug, title: product.title };
+}
+
+// Project only what the card needs after eligibility and selection have run.
+export function toPieceCard(product: Product, image?: SanityImage): PieceCard {
+  return {
+    ...toPieceLink(product),
+    category: product.category ?? null,
+    materials: product.materials ?? null,
+    image: image ?? product.thumbnail ?? product.images[0],
+  };
+}
+
+export function getCategoryKey(product: Pick<Product, 'category'>) {
   const category = product.category;
   return category && getLocalizedText(category.title, 'en') ? category._id : undefined;
 }
 
-function getRootCategory(product: Product): CategorySummary | undefined {
+function getRootCategory(product: Pick<Product, 'category'>): CategorySummary | undefined {
   const category = product.category;
   if (!category || !getCategoryKey(product)) return undefined;
   const parent = category.parent;
@@ -100,12 +121,12 @@ function sortCategoryFilters(entries: (CategorySummary | null | undefined)[], lo
   return new Map(sorted.map(([id, category]) => [id, category.label]));
 }
 
-export function getCategoryFilters(products: Product[], locale: Locale) {
+export function getCategoryFilters(products: Pick<Product, 'category'>[], locale: Locale) {
   return sortCategoryFilters(products.map(getRootCategory), locale);
 }
 
-export function getGallerySelection(
-  products: Product[],
+export function getGallerySelection<T extends Pick<Product, 'category'>>(
+  products: T[],
   locale: Locale,
   selection: unknown,
   subSelection: unknown = null
@@ -192,9 +213,9 @@ export function getGalleryPaths(products: Product[]) {
 
 export type ProductPageProps = {
   product: Product;
-  previous: Product | null;
-  next: Product | null;
-  related: Product[];
+  previous: PieceLink | null;
+  next: PieceLink | null;
+  related: PieceCard[];
 };
 
 export function getProductPage(
@@ -209,12 +230,13 @@ export function getProductPage(
   return {
     props: {
       product,
-      previous: products[index - 1] ?? null,
-      next: products[index + 1] ?? null,
+      previous: index > 0 ? toPieceLink(products[index - 1]) : null,
+      next: index + 1 < products.length ? toPieceLink(products[index + 1]) : null,
       related: category
         ? products
             .filter((piece) => piece._id !== product._id && getCategoryKey(piece) === category)
             .slice(0, 3)
+            .map((piece) => toPieceCard(piece))
         : [],
     },
     revalidate: GALLERY_REVALIDATE_SECONDS,

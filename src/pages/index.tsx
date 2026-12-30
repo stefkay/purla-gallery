@@ -6,7 +6,7 @@ import Image from 'next/image';
 import PageSEO from '@/components/PageSEO';
 import { getIndexableOrigin } from '@/utils/seo';
 import type { GetStaticProps } from 'next';
-import type { Product } from '@/types/product';
+import type { PieceLink } from '@/types/product';
 import { getLocale } from '@/types/locale';
 import { fetchGalleryProducts } from '@/sanity/lib/catalog';
 import { fetchHomepageSettings } from '@/sanity/lib/homepage';
@@ -44,7 +44,7 @@ export default function Home({
   const t = useTranslation();
   const { locale: rawLocale } = useRouter();
   const locale = getLocale(rawLocale);
-  const title = (piece: Product) => getProductTitle(piece, locale);
+  const title = (piece: PieceLink) => getProductTitle(piece, locale);
   const heroPhoto = heroImage && (
     <div className="home-hero-image">
       <Image
@@ -52,6 +52,7 @@ export default function Home({
         alt={heroImage.alt || (heroProduct ? title(heroProduct) : '')}
         fill
         preload
+        fetchPriority="high"
         sizes="(max-width: 1023px) 100vw, 60vw"
         className="home-photo"
       />
@@ -148,10 +149,7 @@ export default function Home({
             className={`home-featured-grid ${featured.length === 1 ? 'home-featured-grid--single' : featured.length === 2 ? 'home-featured-grid--pair' : ''}`}
           >
             {featured.map((piece) => {
-              const image =
-                piece._id === heroProduct?._id
-                  ? (piece.images[1] ?? piece.thumbnail ?? piece.images[0])
-                  : (piece.thumbnail ?? piece.images[0]);
+              const image = piece.image;
 
               return (
                 <article key={piece._id} className="min-w-0">

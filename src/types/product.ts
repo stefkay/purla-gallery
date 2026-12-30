@@ -30,6 +30,13 @@ export type Product = {
   tags?: string[] | null;
 };
 
+// Lightweight public presentation data: a link, or a card with a single selected photo.
+export type PieceLink = Pick<Product, '_id' | 'slug' | 'title'>;
+export type PieceCard = PieceLink &
+  Pick<Product, 'category' | 'materials'> & {
+    image: SanityImage;
+  };
+
 // A valid published document can still lack values (e.g. legacy content).
 export type CmsImage = Omit<SanityImage, 'asset'> & {
   asset?: (Omit<SanityImage['asset'], '_ref'> & { _ref?: string | null }) | null;

@@ -1,4 +1,4 @@
-import type { Product } from '@/types/product';
+import type { PieceCard } from '@/types/product';
 import { getProductPath, getProductTitle } from '@/utils/catalog';
 import Image from 'next/image';
 import { urlFor } from '@/sanity/lib/imageUrl';
@@ -7,10 +7,11 @@ import { getLocalizedText, type Locale } from '@/types/locale';
 import { useTranslation } from '@/utils/translation';
 
 interface ProductCardProps {
-  product: Product;
+  product: PieceCard;
   locale: Locale;
   sizes?: string;
   headingLevel?: 'h2' | 'h3';
+  eager?: boolean;
 }
 
 export default function ProductCard({
@@ -18,10 +19,10 @@ export default function ProductCard({
   locale,
   sizes = '(max-width: 639px) 50vw, 33vw',
   headingLevel: Heading = 'h2',
+  eager = false,
 }: ProductCardProps) {
-  const { images, category } = product;
+  const { image, category } = product;
   const t = useTranslation();
-  const image = product.thumbnail ?? images[0];
   const productTitle = getProductTitle(product, locale);
   const categoryTitle = getLocalizedText(category?.title, locale);
 
@@ -29,6 +30,7 @@ export default function ProductCard({
     <article className="product-card">
       <Link
         href={getProductPath(product)}
+        prefetch={false}
         className="group product-card-link"
         aria-label={`${productTitle} — ${t.viewDetails}`}
       >
@@ -38,6 +40,8 @@ export default function ProductCard({
             alt={image.alt || productTitle}
             fill
             sizes={sizes}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={eager ? 'high' : undefined}
             className="editorial-image"
           />
         </div>
