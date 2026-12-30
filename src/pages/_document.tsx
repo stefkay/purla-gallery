@@ -1,3 +1,4 @@
+import { BRAND } from '@/config/brand';
 import Document, { Html, Head, Main, NextScript } from 'next/document';
 
 class MyDocument extends Document {
@@ -8,7 +9,7 @@ class MyDocument extends Document {
           {/* Meta tags */}
           <meta charSet="UTF-8" />
           {/* Favicon */}
-          <link rel="icon" href="/purla_logo.svg" />
+          <link rel="icon" href={BRAND.favicon} />
 
           {/* Google Fonts or custom styles */}
           <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -1,3 +1,4 @@
+import { BRAND } from '@/config/brand';
 import Image from 'next/image';
 import useTheme from '@/hooks/useTheme';
 
@@ -6,8 +7,8 @@ export default function Logo() {
 
   return (
     <Image
-      src={theme === 'light' ? '/purla_logo.svg' : '/purla_logo_white.svg'}
-      alt="Purla"
+      src={theme === 'light' ? BRAND.logo.light : BRAND.logo.dark}
+      alt={BRAND.name}
       width={60}
       height={60}
     />
