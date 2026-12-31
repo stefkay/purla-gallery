@@ -1,6 +1,6 @@
 # Performance checks
 
-Keep the image-led design and existing ISR. Optimize measured problems before adding pagination, changing the image pipeline, or introducing monitoring subscriptions.
+Keep the image-led design and existing ISR. Optimize measured problems before introducing server-side pagination, changing the image pipeline, or introducing monitoring subscriptions.
 
 ## Initial optimization
 
@@ -26,12 +26,16 @@ These are uncompressed embedded JSON sizes, not page transfer or Core Web Vitals
 
 PageSpeed Insights' public API returned a quota error during this comparison, and the local Chromium executable was unavailable; no Lighthouse scores or runtime LCP/CLS/INP improvements are claimed. The real-CMS local Next.js build could not resolve the Sanity API host, while both synthetic builds succeeded.
 
+## Gallery pagination
+
+Once a filtered result has more than 12 pieces, the gallery renders numbered page links and a visible result range. Grid and index render only the current slice. Available filters and result totals use the full eligible catalog, and the same lightweight card array is still serialized; this limits rendered cards, not the CMS query or JSON payload. Static HTML is always the first, unfiltered page, and URL selections are applied after hydration. The gallery canonical remains unchanged; individual eligible piece URLs are present in the sitemap. If the catalog later warrants independently indexable pages or reduced transfer size, review [Google's pagination guidance](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading) and server-side rendering/data pagination together.
+
 ## Launch verification checklist
 
 After the owner adds representative actual content and approves the production URL:
 
 1. Run PageSpeed Insights or Chrome Lighthouse mobile and desktop on Home, Gallery and a multi-photo detail. Compare repeated cold runs under consistent conditions (not a single score). Inspect LCP image discovery, image transfer sizes, JS/data transfers, layout shifts (especially the optional announcement), and interactivity. 
-2. In Chrome DevTools Network, disable cache and reload the gallery. Check the first card and other image priorities, responsive candidate sizes at representative viewport widths/DPRs, and that scrolling alone does not fetch every detail's JSON. Test a click/hover, filters, index mode, both locales and the lightbox.
+2. In Chrome DevTools Network, disable cache and reload the gallery. Check the first card and other image priorities, responsive candidate sizes at representative viewport widths/DPRs, and that scrolling alone does not fetch every detail's JSON. Test a click/hover, filters, pagination (with at least 13 eligible pieces), index mode, both locales and the lightbox. Verify page links, focus after navigation, back/forward, direct page URLs and filter changes.
 3. Review photo sharpness on a real phone and a high-DPR desktop. Do not lower quality or change crop merely to improve a lab score.
 4. Use the Core Web Vitals thresholds as goals (LCP ≤ 2.5 seconds, CLS ≤ 0.1, INP ≤ 200 ms at the 75th percentile when enough real-user field data exists). Lighthouse lab diagnostics are useful, but they are not field INP or a guarantee of SEO performance.
 

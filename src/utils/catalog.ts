@@ -154,11 +154,18 @@ export function getGallerySelection<T extends Pick<Product, 'category'>>(
 }
 
 // Shared, locale-independent URLs. Next Link adds the active locale.
-export function getGalleryPath(category: string | null = null, subcategory: string | null = null) {
-  if (!category) return '/gallery';
-  const query = new URLSearchParams({ category });
-  if (subcategory) query.set('subcategory', subcategory);
-  return `/gallery?${query.toString()}`;
+export function getGalleryPath(
+  category: string | null = null,
+  subcategory: string | null = null,
+  page = 1
+) {
+  const query = new URLSearchParams();
+  if (category) {
+    query.set('category', category);
+    if (subcategory) query.set('subcategory', subcategory);
+  }
+  if (Number.isSafeInteger(page) && page > 1) query.set('page', String(page));
+  return query.size ? `/gallery?${query.toString()}` : '/gallery';
 }
 
 // A detail page can link back to its assigned filter without relying on
