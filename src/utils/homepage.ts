@@ -1,7 +1,7 @@
 import type { SanityImage } from '@/types/image';
 import type { Locale, LocalizedString } from '@/types/locale';
-import type { CmsImage, Product } from '@/types/product';
-import { getGalleryDiscovery, isUsableImage } from './catalog.ts';
+import type { CmsImage, PieceCard, PieceLink, Product } from '@/types/product';
+import { getGalleryDiscovery, isUsableImage, toPieceCard, toPieceLink } from './catalog.ts';
 
 export type HomepageSettings = {
   heroTitle?: LocalizedString | null;
@@ -17,9 +17,9 @@ export type HomepageSettings = {
 };
 
 export type HomepageProps = {
-  heroProduct: Product | null;
+  heroProduct: PieceLink | null;
   heroImage: SanityImage | null;
-  featured: Product[];
+  featured: PieceCard[];
   discovery: ReturnType<typeof getGalleryDiscovery>;
   headline: string | null;
   description: string | null;
@@ -67,9 +67,11 @@ export function getHomepageProps(
   const storyText = story?.text?.[locale]?.trim();
 
   return {
-    heroProduct,
+    heroProduct: heroProduct ? toPieceLink(heroProduct) : null,
     heroImage,
-    featured: featured.length ? featured : automaticFeatured,
+    featured: (featured.length ? featured : automaticFeatured).map((piece) =>
+      toPieceCard(piece, piece._id === heroProduct?._id ? piece.images[1] : undefined)
+    ),
     discovery: getGalleryDiscovery(products, locale),
     // These are optional UI-copy overrides, so use the same-language defaults
     // rather than displaying the other language when one translation is missing.

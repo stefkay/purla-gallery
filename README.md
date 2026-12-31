@@ -49,7 +49,7 @@ A rebrand also requires replacing the logo artwork (both themes and favicon), re
 
 ### Search and launch
 
-See [technical SEO and launch checklist](docs/SEO.md). Only a configured Vercel production origin is indexable; preview and local builds remain noindex.
+See [technical SEO and launch checklist](docs/SEO.md). Only a configured Vercel production origin is indexable; preview and local builds remain noindex. See also the [performance checks](docs/PERFORMANCE.md).
 
 ### Studio development and checks
 

@@ -72,6 +72,7 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
           alt={activeImage.alt || title}
           fill
           preload={activeIndex === 0}
+          fetchPriority={activeIndex === 0 ? 'high' : undefined}
           sizes="(max-width: 1023px) 100vw, 58vw"
           className="object-contain"
         />

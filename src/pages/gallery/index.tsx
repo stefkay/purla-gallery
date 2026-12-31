@@ -1,4 +1,4 @@
-import type { Product } from '@/types/product';
+import type { PieceCard } from '@/types/product';
 import PageSEO from '@/components/PageSEO';
 import { getIndexableOrigin } from '@/utils/seo';
 import { fetchGalleryProducts } from '@/sanity/lib/catalog';
@@ -8,6 +8,7 @@ import {
   getGallerySelection,
   getProductPath,
   getProductTitle,
+  toPieceCard,
 } from '@/utils/catalog';
 import { useRouter } from 'next/router';
 import { useTranslation } from '@/utils/translation';
@@ -18,20 +19,27 @@ import { useHydrated } from '@/hooks/useHydrated';
 import Link from 'next/link';
 import Image from 'next/image';
 import { urlFor } from '@/sanity/lib/imageUrl';
+import { getGalleryImageSizes } from '@/utils/imageSizes';
 
 export async function getStaticProps() {
-  const products = await fetchGalleryProducts();
+  const products = (await fetchGalleryProducts()).map((product) => toPieceCard(product));
   return {
     props: { products, siteOrigin: getIndexableOrigin() },
     revalidate: GALLERY_REVALIDATE_SECONDS,
   };
 }
 
-const Gallery = ({ products, siteOrigin }: { products: Product[]; siteOrigin: string | null }) => {
+const Gallery = ({
+  products,
+  siteOrigin,
+}: {
+  products: PieceCard[];
+  siteOrigin: string | null;
+}) => {
   const router = useRouter();
   const locale = getLocale(router.locale);
   const t = useTranslation();
-  const cover = products[0]?.thumbnail ?? products[0]?.images[0];
+  const cover = products[0]?.image;
   const hydrated = useHydrated();
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const { categories, activeCategory, subcategories, activeSubcategory, filteredProducts } =
@@ -54,12 +62,7 @@ const Gallery = ({ products, siteOrigin }: { products: Product[]; siteOrigin: st
       : filteredProducts.length === 2
         ? ' gallery-grid--pair'
         : '';
-  const imageSizes =
-    filteredProducts.length === 1
-      ? '(max-width: 639px) 100vw, 576px'
-      : filteredProducts.length === 2
-        ? '(max-width: 479px) 100vw, 50vw'
-        : '(max-width: 479px) 100vw, (max-width: 1023px) 50vw, 33vw';
+  const imageSizes = getGalleryImageSizes(filteredProducts.length);
 
   return (
     <div className="gallery-page">
@@ -150,31 +153,30 @@ const Gallery = ({ products, siteOrigin }: { products: Product[]; siteOrigin: st
             : 'gallery-results border-t editorial-rule'
         }
       >
-        {filteredProducts.map((product) =>
+        {filteredProducts.map((product, index) =>
           view === 'grid' ? (
-            <ProductCard key={product._id} product={product} locale={locale} sizes={imageSizes} />
+            <ProductCard
+              key={product._id}
+              product={product}
+              locale={locale}
+              sizes={imageSizes}
+              eager={index === 0}
+            />
           ) : (
             <Link
               key={product._id}
               href={getProductPath(product)}
+              prefetch={false}
               className="group gallery-index-row"
             >
               <div className="gallery-index-image">
-                {product.images?.[0] && (
-                  <Image
-                    src={urlFor(product.thumbnail ?? product.images[0])
-                      .width(240)
-                      .height(300)
-                      .url()}
-                    alt={
-                      (product.thumbnail ?? product.images[0]).alt ||
-                      getProductTitle(product, locale)
-                    }
-                    fill
-                    sizes="(max-width: 639px) 64px, 96px"
-                    className="gallery-index-photo"
-                  />
-                )}
+                <Image
+                  src={urlFor(product.image).width(240).height(300).url()}
+                  alt={product.image.alt || getProductTitle(product, locale)}
+                  fill
+                  sizes="(max-width: 639px) 64px, 96px"
+                  className="gallery-index-photo"
+                />
               </div>
               <div className="min-w-0 flex-1">
                 <h2 className="gallery-index-title">{getProductTitle(product, locale)}</h2>

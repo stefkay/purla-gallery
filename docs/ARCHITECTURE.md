@@ -81,6 +81,11 @@ The proposed structure is intentionally close to today's code. Move files only w
 - A shared PageSEO component defines localized title, description, canonical, reciprocal language alternatives and social preview metadata. Canonical URLs use only the explicitly configured HTTPS production origin; gallery filters and inquiry query strings do not create new indexable routes. Site origin is serialized by the existing static props, not derived from browser state.
 - Preview/local/unconfigured builds use noindex in the head and response header. The root sitemap and robots endpoints reuse the existing published catalog, with short caching and no fabricated modification dates. See [production SEO configuration](SEO.md).
 
+### Performance and page data
+
+- Keep the shared eligible catalog read on the server. Serialize lightweight link/card projections for gallery listings, homepage hero/featured and detail navigation/related pieces. Detail pages retain full current-piece information, and filters still operate on all eligible products. See [measurements and launch verification](PERFORMANCE.md).
+- Preserve the existing responsive Sanity/Next image pipeline, prioritize the leading photograph, lazy-load other cards and avoid viewport-prefetching every gallery detail. Measure real mobile/desktop traffic before changing encoding, introducing pagination or additional performance tooling.
+
 ### Styling and presentation
 
 - `theme.css` is the authoritative CSS token source; preserve the active palette and typography.
