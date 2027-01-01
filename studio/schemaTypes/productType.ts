@@ -1,4 +1,5 @@
 import {defineType} from 'sanity'
+import {imageAltFields} from './imageAltFields'
 
 export const productType = defineType({
   name: 'product',
@@ -8,6 +9,7 @@ export const productType = defineType({
     {
       name: 'name',
       title: 'Name',
+      description: 'Internal name for finding this product in Studio.',
       type: 'string',
       validation: (Rule) => Rule.required(),
     },
@@ -15,6 +17,7 @@ export const productType = defineType({
       name: 'slug',
       type: 'slug',
       title: 'Slug',
+      description: 'Generate once from the English title. Keep this URL stable after publishing.',
       options: {
         source: 'title.en',
         maxLength: 96,
@@ -24,6 +27,8 @@ export const productType = defineType({
     {
       name: 'title',
       title: 'Title',
+      description:
+        'Visible product name and automatic SEO title. Describe the actual piece clearly in both languages.',
       type: 'object',
       fields: [
         {
@@ -41,31 +46,24 @@ export const productType = defineType({
       ],
     },
     {
-      name: 'metaTitle',
-      title: 'SEO Meta Title',
-      type: 'object',
-      fields: [
-        {name: 'en', type: 'string', title: 'Meta Title (English)'},
-        {name: 'bg', type: 'string', title: 'Meta Title (Bulgarian)'},
-      ],
-      validation: (Rule) => Rule.required(),
-    },
-    {
-      name: 'metaDescription',
-      title: 'SEO Meta Description',
-      type: 'object',
-      fields: [
-        {name: 'en', type: 'text', title: 'Meta Description (English)'},
-        {name: 'bg', type: 'text', title: 'Meta Description (Bulgarian)'},
-      ],
-    },
-    {
       name: 'description',
       title: 'Description',
+      description:
+        'Write a distinct, factual description in both languages: material, form, color, finish and relevant details. Used for automatic search descriptions.',
       type: 'object',
       fields: [
-        {name: 'en', type: 'text', title: 'Description (English)'},
-        {name: 'bg', type: 'text', title: 'Description (Bulgarian)'},
+        {
+          name: 'en',
+          type: 'text',
+          title: 'Description (English)',
+          validation: (rule) => rule.required().warning('Add a real English description.'),
+        },
+        {
+          name: 'bg',
+          type: 'text',
+          title: 'Description (Bulgarian)',
+          validation: (rule) => rule.required().warning('Add a real Bulgarian description.'),
+        },
       ],
     },
     {
@@ -81,14 +79,7 @@ export const productType = defineType({
       name: 'thumbnail',
       title: 'Thumbnail',
       type: 'image',
-      fields: [
-        {
-          name: 'alt',
-          type: 'string',
-          title: 'Alt Text',
-          validation: (Rule) => Rule.required(),
-        },
-      ],
+      fields: imageAltFields(),
     },
     {
       name: 'images',
@@ -97,14 +88,7 @@ export const productType = defineType({
       of: [
         {
           type: 'image',
-          fields: [
-            {
-              name: 'alt',
-              type: 'string',
-              title: 'Alt Text',
-              validation: (Rule) => Rule.required(),
-            },
-          ],
+          fields: imageAltFields(),
         },
       ],
       validation: (Rule) => Rule.required().min(1),
@@ -112,7 +96,8 @@ export const productType = defineType({
     {
       name: 'category',
       title: 'Category',
-      description: 'Choose an existing category or create one in Studio. Only categories with published gallery pieces appear publicly.',
+      description:
+        'Choose an existing category or create one in Studio. Only categories with published gallery pieces appear publicly.',
       type: 'reference',
       to: [{type: 'category'}],
       validation: (Rule) => Rule.required(),
@@ -154,12 +139,61 @@ export const productType = defineType({
       name: 'productNumber',
       title: 'Product Number (PRL)',
       type: 'string',
-      description: 'Human-readable unique identifier for labeling products (e.g., PRL-001)',
+      description:
+        'Human-readable unique identifier for labeling products (e.g., PRL-001). Use a different reference for each model.',
       validation: (Rule) =>
         Rule.required().regex(/^PRL-\d+$/, {
           name: 'prl-format',
-          invert: false
+          invert: false,
         }),
+    },
+    {
+      name: 'metaTitle',
+      title: 'SEO Meta Title (optional)',
+      description:
+        'Leave blank to use the product title in that language + the current brand. Override only when a distinct search title is useful.',
+      type: 'object',
+      fields: [
+        {
+          name: 'en',
+          type: 'string',
+          title: 'Meta Title (English)',
+          validation: (rule) =>
+            rule.max(70).warning('Consider a shorter, descriptive title for search previews.'),
+        },
+        {
+          name: 'bg',
+          type: 'string',
+          title: 'Meta Title (Bulgarian)',
+          validation: (rule) =>
+            rule.max(70).warning('Consider a shorter, descriptive title for search previews.'),
+        },
+      ],
+    },
+    {
+      name: 'metaDescription',
+      title: 'SEO Meta Description (optional)',
+      description:
+        'Leave blank to use the visible description in the same language. Avoid copying another piece or making unverified claims.',
+      type: 'object',
+      fields: [
+        {
+          name: 'en',
+          type: 'text',
+          rows: 3,
+          title: 'Meta Description (English)',
+          validation: (rule) =>
+            rule.max(170).warning('Consider a concise, useful summary for search previews.'),
+        },
+        {
+          name: 'bg',
+          type: 'text',
+          rows: 3,
+          title: 'Meta Description (Bulgarian)',
+          validation: (rule) =>
+            rule.max(170).warning('Consider a concise, useful summary for search previews.'),
+        },
+      ],
     },
   ],
 })

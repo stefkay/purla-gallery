@@ -1,3 +1,4 @@
+import { getImageAlt } from '@/utils/imageAlt';
 import type { PieceCard } from '@/types/product';
 import { getProductPath, getProductTitle } from '@/utils/catalog';
 import Image from 'next/image';
@@ -37,7 +38,7 @@ export default function ProductCard({
         <div className="product-card-image">
           <Image
             src={urlFor(image).width(1400).url()}
-            alt={image.alt || productTitle}
+            alt={getImageAlt(image, locale, productTitle)}
             fill
             sizes={sizes}
             loading={eager ? 'eager' : 'lazy'}

@@ -1,4 +1,6 @@
-import type { Locale } from '../types/locale';
+import type { Product } from '../types/product';
+import { getLocalizedText, type Locale } from '../types/locale.ts';
+import { getProductTitle } from './catalog.ts';
 
 // Only the explicitly configured public production origin is eligible for indexing.
 // Never infer a canonical URL from the request host or a preview deployment URL.
@@ -62,4 +64,28 @@ export function getSitemapXml(origin: string, paths: string[]) {
 
 export function getRobotsText(origin: string | null) {
   return `User-agent: *\nAllow: /\n${origin ? `Sitemap: ${origin}/sitemap.xml\n` : ''}`;
+}
+
+// Overrides are specific to their language. A missing BG override, for example,
+// uses the BG content, rather than borrowing an unrelated English SEO title.
+export function getProductMetadata(
+  product: Pick<Product, 'title' | 'slug' | 'description' | 'metaTitle' | 'metaDescription'>,
+  locale: Locale,
+  brandName: string,
+  siteDescription: string
+) {
+  const productTitle = getProductTitle(product, locale);
+  const title = product.metaTitle?.[locale]?.trim() || `${productTitle} | ${brandName}`;
+  const description =
+    product.metaDescription?.[locale]?.trim() ||
+    product.description?.[locale]?.trim() ||
+    `${productTitle} — ${siteDescription}`;
+
+  return {
+    title,
+    description: description.replace(/\s+/g, ' '),
+    // Structured data describes the actual visible detail content, not a
+    // marketing override that might be different from the displayed description.
+    structuredDescription: getLocalizedText(product.description, locale),
+  };
 }

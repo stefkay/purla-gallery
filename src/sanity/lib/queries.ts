@@ -1,6 +1,7 @@
 const imageFields = /* groq */ `
   _key,
   alt,
+  altBg,
   crop,
   hotspot,
   asset {

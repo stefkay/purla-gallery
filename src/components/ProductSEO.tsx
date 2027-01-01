@@ -2,9 +2,10 @@ import { BRAND } from '@/config/brand';
 import PageSEO from '@/components/PageSEO';
 import { urlFor } from '@/sanity/lib/imageUrl';
 import type { Product } from '@/types/product';
-import { getLocalizedText, type Locale } from '@/types/locale';
+import type { Locale } from '@/types/locale';
 import { getProductPath, getProductTitle } from '@/utils/catalog';
-import { getLocalizedUrl } from '@/utils/seo';
+import { getLocalizedUrl, getProductMetadata } from '@/utils/seo';
+import { getImageAlt } from '@/utils/imageAlt';
 import { useTranslation } from '@/utils/translation';
 
 interface ProductSEOProps {
@@ -16,11 +17,7 @@ interface ProductSEOProps {
 export default function ProductSEO({ product, locale, siteOrigin }: ProductSEOProps) {
   const t = useTranslation();
   const title = getProductTitle(product, locale);
-  const metaTitle = getLocalizedText(product.metaTitle, locale) ?? `${title} | ${BRAND.name}`;
-  const description =
-    getLocalizedText(product.metaDescription, locale) ??
-    getLocalizedText(product.description, locale) ??
-    `${title} — ${t.siteDescription}`;
+  const metadata = getProductMetadata(product, locale, BRAND.name, t.siteDescription);
   const path = getProductPath(product);
   const primaryImage = product.thumbnail ?? product.images[0];
   const images = [
@@ -33,19 +30,22 @@ export default function ProductSEO({ product, locale, siteOrigin }: ProductSEOPr
     name: title,
     sku: product.productNumber || undefined,
     image: [...new Set(images)],
-    description,
+    description: metadata.structuredDescription,
     brand: { '@type': 'Brand', name: BRAND.name },
     url: siteOrigin ? getLocalizedUrl(siteOrigin, path, locale) : undefined,
   };
 
   return (
     <PageSEO
-      title={metaTitle}
-      description={description}
+      title={metadata.title}
+      description={metadata.description}
       path={path}
       locale={locale}
       siteOrigin={siteOrigin}
-      image={{ url: urlFor(primaryImage).width(1200).url(), alt: primaryImage.alt || title }}
+      image={{
+        url: urlFor(primaryImage).width(1200).url(),
+        alt: getImageAlt(primaryImage, locale, title),
+      }}
       structuredData={structuredData}
     />
   );

@@ -121,7 +121,8 @@ Approved visual direction: evolve the existing editorial minimalism with a full-
 - [ ] Review numbered gallery pagination with representative published models, including filters, direct links, keyboard/focus, small screen layout and both languages.
 - [ ] Review accessibility improvements (mobile dialog, keyboard/focus, form contrast and status feedback) and complete the [WCAG 2.2 AA review checklist](ACCESSIBILITY.md).
 - [ ] Measure and improve real mobile/desktop Core Web Vitals; confirm any changes with repeatable before/after checks. See [performance plan](PERFORMANCE.md).
-- [ ] Review bilingual actual content and image descriptions, then verify SEO on the approved production domain. See [SEO checklist](SEO.md).
+- [ ] Review the optional locale-specific SEO override and image alt enhancements; correct existing bilingual content in Studio (see [content checklist](SEO.md#content-checklist-in-sanity)), then verify SEO on the approved production domain.
+- [ ] Follow-up requested by the owner: simplify the price schema to EUR only, independent of language. Discuss compatibility with existing EUR values; do not convert/delete stored BGN data or implement commerce in the SEO PR. See [SEO checklist](SEO.md).
 - [ ] Review domain, hosting, email authentication, account security, backup and privacy requirements; agree on analytics only if needed.
 - [ ] Perform final production-readiness review with the owner before deployment.
 

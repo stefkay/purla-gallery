@@ -1,3 +1,4 @@
+import { getImageAlt } from '@/utils/imageAlt';
 import type { PieceCard } from '@/types/product';
 import PageSEO from '@/components/PageSEO';
 import { getIndexableOrigin } from '@/utils/seo';
@@ -94,7 +95,7 @@ const Gallery = ({
           cover
             ? {
                 url: urlFor(cover).width(1200).url(),
-                alt: cover.alt || getProductTitle(products[0], locale),
+                alt: getImageAlt(cover, locale, getProductTitle(products[0], locale)),
               }
             : undefined
         }
@@ -194,7 +195,7 @@ const Gallery = ({
               <div className="gallery-index-image">
                 <Image
                   src={urlFor(product.image).width(240).height(300).url()}
-                  alt={product.image.alt || getProductTitle(product, locale)}
+                  alt={getImageAlt(product.image, locale, getProductTitle(product, locale))}
                   fill
                   sizes="(max-width: 639px) 64px, 96px"
                   className="gallery-index-photo"

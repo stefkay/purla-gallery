@@ -1,3 +1,4 @@
+import { getImageAlt } from '@/utils/imageAlt';
 import { BRAND } from '@/config/brand';
 import { useTranslation } from '@/utils/translation';
 import { useRouter } from 'next/router';
@@ -49,7 +50,7 @@ export default function Home({
     <div className="home-hero-image">
       <Image
         src={urlFor(heroImage).width(1600).height(1280).url()}
-        alt={heroImage.alt || (heroProduct ? title(heroProduct) : '')}
+        alt={getImageAlt(heroImage, locale, heroProduct ? title(heroProduct) : '')}
         fill
         preload
         fetchPriority="high"
@@ -71,7 +72,7 @@ export default function Home({
           heroImage
             ? {
                 url: urlFor(heroImage).width(1200).url(),
-                alt: heroImage.alt || (heroProduct ? title(heroProduct) : t.siteTitle),
+                alt: getImageAlt(heroImage, locale, heroProduct ? title(heroProduct) : t.siteTitle),
               }
             : undefined
         }
@@ -161,7 +162,7 @@ export default function Home({
                     <div className="home-feature-image">
                       <Image
                         src={urlFor(image).width(1200).url()}
-                        alt={image.alt || title(piece)}
+                        alt={getImageAlt(image, locale, title(piece))}
                         fill
                         sizes={
                           featured.length === 1
@@ -197,7 +198,7 @@ export default function Home({
             <div className="home-story-image">
               <Image
                 src={urlFor(story.image).width(1400).height(1050).url()}
-                alt={story.image.alt ?? ''}
+                alt={getImageAlt(story.image, locale)}
                 fill
                 sizes="(max-width: 1023px) 100vw, 52vw"
                 className="object-cover"

@@ -79,6 +79,7 @@ The proposed structure is intentionally close to today's code. Move files only w
 ### Search and link previews
 
 - A shared PageSEO component defines localized title, description, canonical, reciprocal language alternatives and social preview metadata. Canonical URLs use only the explicitly configured HTTPS production origin; gallery filter/pagination and inquiry query strings do not create independently indexable routes. The sitemap includes all eligible detail URLs, including pieces not on the first gallery page. Site origin is serialized by the existing static props, not derived from browser state.
+- Use the localized visible product title/description for automatic search metadata; existing optional manual overrides apply only to the requested language. Product JSON-LD describes visible product content. Preserve existing image alt strings and add an optional Bulgarian alt field; share the same localized description selection across image surfaces and social metadata. No content migration or separate SEO document is needed.
 - Preview/local/unconfigured builds use noindex in the head and response header. The root sitemap and robots endpoints reuse the existing published catalog, with short caching and no fabricated modification dates. See [production SEO configuration](SEO.md).
 
 ### Performance and page data

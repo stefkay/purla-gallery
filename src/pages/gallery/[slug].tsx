@@ -75,7 +75,7 @@ export default function ProductPage({
         </nav>
 
         <div className="detail-hero">
-          <ImageLightbox key={product._id} images={product.images} title={title} />
+          <ImageLightbox key={product._id} images={product.images} title={title} locale={locale} />
 
           <div className="detail-information">
             <h1 className="detail-title">{title}</h1>
