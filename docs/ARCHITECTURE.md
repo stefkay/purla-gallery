@@ -101,7 +101,7 @@ The proposed structure is intentionally close to today's code. Move files only w
 
 - Use public read access for public content only; keep any privileged tokens server-side. Production editing remains authenticated in Studio.
 - Keep the image optimizer limited to the required Sanity project/dataset where practical. Validate CMS-provided links and safely serialize structured SEO data.
-- Inspect security headers and deployment settings; avoid blanket policies that break Studio or the public gallery.
+- The public Next.js application sets a small enforced CSP (no framing or plug-in objects, same-origin base URI and form targets), legacy frame denial, Permissions-Policy for unused camera/microphone/geolocation, existing nosniff/referrer/noindex headers and disables the framework disclosure header. These do not restrict resource loading or replace a full XSS-focused CSP. Keep the separate Studio unaffected; evaluate stricter script/style policies in a dedicated compatibility-tested change to preserve SSG/ISR and Turnstile. Verify actual hosting headers and operator security controls using the [launch checklist](LAUNCH.md).
 - Pin a supported runtime/package manager after compatibility checks. Keep installs reproducible using version-controlled lockfiles.
 - Keep lint, type checking, relevant tests and builds as simple PR checks. Review production changes and secrets separately.
 - Back up original artwork and CMS content before any approved migration. Do not change production data during routine code review.
