@@ -94,6 +94,7 @@ The proposed structure is intentionally close to today's code. Move files only w
 - `tailwind.config.ts` maps Tailwind to the current token system. Remove proven-unused legacy token definitions, not active styles.
 - Keep Tailwind 3 for now with compatible tooling. Treat Tailwind 4 as a separate visual-regression-tested decision.
 - Continue using the existing image optimization, semantic HTML and responsive layouts. Use locale-specific fallbacks and metadata, not language-specific assumptions about currencies.
+- Target WCAG 2.2 AA through semantic controls, native dialogs, visible focus, readable control boundaries and accessible localized feedback. Keep the visual theme; reserve full conformance claims until manual and automated launch checks are complete. See [accessibility review](ACCESSIBILITY.md).
 
 ### Security and operational guardrails
 

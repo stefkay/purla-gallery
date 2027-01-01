@@ -63,6 +63,7 @@
   "inquireAboutPiece": "Inquire about this piece",
   "inquiryAbout": "Your inquiry is about",
   "inquiryGeneral": "Send a general inquiry instead",
+  "inquiryRequiredFields": "All fields are required.",
   "inquiryName": "Name",
   "inquiryEmail": "Email",
   "inquiryMessage": "Message",

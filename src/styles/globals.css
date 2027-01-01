@@ -11,6 +11,31 @@
   animation: gallery-entrance 350ms ease-out both;
 }
 
+/* Keep anchor targets and keyboard focus clear of the sticky header. */
+html {
+  scroll-padding-top: calc(var(--sticky-header-height, var(--header-height)) + 0.75rem);
+}
+
+/* In zoomed or short landscape viewports, let the header scroll away. */
+@media (max-height: 480px) {
+  .site-header {
+    position: static;
+  }
+
+  html {
+    scroll-padding-top: 0.75rem;
+  }
+}
+
+body:has(.mobile-menu[open]) {
+  overflow: hidden;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 /* Base styles */
 html,
 body {

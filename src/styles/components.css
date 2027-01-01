@@ -3,7 +3,7 @@
   @apply sticky top-0 z-50 w-full border-b border-border bg-bg;
 }
 .skip-link {
-  @apply sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-bg focus:p-3;
+  @apply sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-bg focus:p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2;
 }
 .header-inner {
   @apply flex h-[var(--header-height)] items-center justify-between px-[var(--page-gutter)];
@@ -15,25 +15,34 @@
   @apply hidden items-center gap-10 md:flex;
 }
 .header-nav-link {
-  @apply text-sm tracking-[0.12em] text-text transition-colors hover:text-text-secondary aria-[current=page]:underline underline-offset-8;
+  @apply text-sm tracking-[0.12em] text-text transition-colors hover:text-text-secondary aria-[current=page]:underline aria-[current=location]:underline underline-offset-8;
 }
 .header-tools {
   @apply hidden items-center gap-5 md:flex;
 }
 .menu-toggle {
-  @apply relative z-30 flex h-10 w-10 items-center justify-center md:hidden;
+  @apply relative z-30 flex h-11 w-11 shrink-0 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:hidden;
 }
 .menu-line {
   @apply absolute h-px w-6 bg-text transition-transform;
 }
 .mobile-menu {
-  @apply fixed inset-0 z-20 flex flex-col bg-bg px-6 pb-10 pt-32 md:hidden;
+  @apply fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 bg-bg text-text;
+}
+.mobile-menu[open] {
+  @apply flex flex-col;
+}
+.mobile-menu::backdrop {
+  @apply bg-bg;
+}
+.mobile-menu-content {
+  @apply flex flex-1 flex-col gap-6 px-6 pb-10 pt-10;
 }
 .mobile-menu-nav {
   @apply flex flex-col gap-6 border-y border-border py-8;
 }
 .mobile-menu-link {
-  @apply font-heading text-5xl leading-none;
+  @apply break-words font-heading text-5xl leading-tight aria-[current=page]:underline aria-[current=location]:underline underline-offset-8;
 }
 .mobile-menu-tools {
   @apply mt-auto flex items-center justify-between border-t border-border pt-6;
@@ -42,10 +51,10 @@
   @apply mx-auto flex w-full max-w-[1440px] flex-col gap-3 border-t border-border px-5 py-8 text-text-secondary sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12;
 }
 .theme-toggle {
-  @apply p-2 text-text-secondary transition-colors duration-200 hover:text-text focus:outline-none focus-visible:ring-1 focus-visible:ring-text;
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center text-text-secondary transition-colors duration-200 hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2;
 }
 .language-link {
-  @apply text-xs tracking-[0.12em] transition-colors duration-200;
+  @apply inline-flex min-h-11 min-w-8 items-center justify-center text-xs tracking-[0.12em] transition-colors duration-200 aria-[current=page]:underline underline-offset-4;
 }
 .announcement-bar {
   @apply bg-black px-[var(--page-gutter)] py-2 text-center text-xs leading-relaxed text-white;
@@ -365,7 +374,7 @@
   @apply mb-2 block text-sm font-medium text-text;
 }
 .inquiry-input {
-  @apply block w-full border border-border bg-bg-secondary px-3 py-3 text-base text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text disabled:opacity-60;
+  @apply block w-full border border-control bg-bg-secondary px-3 py-3 text-base text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text disabled:opacity-60;
 }
 .inquiry-button {
   @apply inline-flex min-h-12 items-center justify-between gap-6 border border-text bg-text px-6 py-3 text-sm tracking-wide text-bg transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text disabled:cursor-not-allowed disabled:opacity-50;

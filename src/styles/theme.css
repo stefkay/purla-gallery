@@ -19,6 +19,8 @@
   --color-text: 17 17 17;
   --color-text-secondary: 102 102 102;
   --color-border: 229 229 229;
+  /* Interactive control boundaries need more contrast than decorative rules. */
+  --color-control: 118 118 118;
   --page-gutter: clamp(1rem, 2vw, 2rem);
   --font-body: 'DM Sans', sans-serif;
   --font-heading: 'Cormorant Garamond', serif;
