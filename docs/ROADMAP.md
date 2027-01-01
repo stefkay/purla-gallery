@@ -122,7 +122,7 @@ Approved visual direction: evolve the existing editorial minimalism with a full-
 - [ ] Review accessibility improvements (mobile dialog, keyboard/focus, form contrast and status feedback) and complete the [WCAG 2.2 AA review checklist](ACCESSIBILITY.md).
 - [ ] Measure and improve real mobile/desktop Core Web Vitals; confirm any changes with repeatable before/after checks. See [performance plan](PERFORMANCE.md).
 - [ ] Review the optional locale-specific SEO override and image alt enhancements; correct existing bilingual content in Studio (see [content checklist](SEO.md#content-checklist-in-sanity)), then verify SEO on the approved production domain.
-- [ ] Follow-up requested by the owner: simplify the price schema to EUR only, independent of language. Discuss compatibility with existing EUR values; do not convert/delete stored BGN data or implement commerce in the SEO PR. See [SEO checklist](SEO.md).
+- [ ] Review the EUR-only catalog price field, previous EUR fallback and Studio editing workflow. Review locale-formatted optional EUR price on detail pages in both languages. Keep existing BGN records untouched; defer multi-currency pricing and conversion to an approved payment integration. No checkout or other commerce infrastructure. See [price setup](../studio/README.md#edit-product-prices-eur-only).
 - [ ] Review domain, hosting, email authentication, account security, backup and privacy requirements; agree on analytics only if needed.
 - [ ] Perform final production-readiness review with the owner before deployment.
 
@@ -152,6 +152,6 @@ References: [Next.js December 2026 security release](https://nextjs.org/blog/dec
 
 ## Future / not in scope now
 
-Direct purchases and shopping cart, pricing/currency model migration, checkout, payment, stock reservations, accounts, orders and delivery are deferred. Record the need for stable item identity and authoritative server-side transaction data, but do not implement commerce infrastructure now. See [ARCHITECTURE.md](ARCHITECTURE.md).
+Direct purchases and shopping cart, transactional price modeling and legacy-data migration, checkout, payment, stock reservations, accounts, orders and delivery are deferred. Record the need for stable item identity and authoritative server-side transaction data, but do not implement commerce infrastructure now. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
 App Router, Tailwind 4, a monorepo, a component-library framework and extensive test tooling are likewise deferred until a real benefit justifies the cost.

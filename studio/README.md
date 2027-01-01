@@ -106,3 +106,30 @@ add **Alt text (Bulgarian)** when editing each gallery, thumbnail, hero and
 story photo. The previous string and asset references are kept, so previously
 published photos remain usable without migration. Bulgarian alt and SEO
 length guidance are warnings, not publishing blockers.
+
+## Edit product prices (EUR only)
+
+The optional **Price (EUR)** field (`priceEur`) stores a single catalog amount
+in euros, not a price per website language. Enter a nonnegative amount with
+up to two decimal places, e.g. 29.90. Leave it empty for a new display-only piece.
+
+Existing products keep their previous EUR values. With the new field blank,
+Studio may show **Previous EUR price (read-only)**, which is the existing
+`price.en` value. You can copy that amount into the new field and publish, or
+leave it as-is; the catalog uses it as a fallback. Once the new field has a
+value, the previous amount is hidden. Clearing the new field on an old piece
+restores the saved previous EUR amount. If a legacy product has only a BGN
+amount, no EUR is inferred; enter the correct EUR amount yourself if needed.
+
+The BGN field is hidden and not validated or used by the catalog. Existing
+legacy data is preserved, not converted or deleted. No bulk copying/migration
+or publication is required. Review existing EUR amounts before merging the
+public detail-price change: both new and fallback EUR prices are displayed on
+the detail page, with the current website language’s number formatting and
+two decimal places. Pieces without a valid amount show no price. Home and
+gallery cards remain price-free. No payment or currency-conversion service
+is configured.
+
+Restart the updated local Studio after merging its schema, or deploy a hosted
+Studio only when approved. Changes to product documents are normal editorial
+publications and use the existing ISR behavior.

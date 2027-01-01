@@ -197,6 +197,9 @@
 .detail-title {
   @apply break-words font-heading text-[clamp(2.75rem,4.2vw,5rem)] leading-[0.98];
 }
+.detail-price {
+  @apply mt-4 break-words text-xl text-text;
+}
 .detail-description {
   @apply mt-6 max-w-xl whitespace-pre-line break-words text-base leading-relaxed text-text-secondary sm:text-lg;
 }

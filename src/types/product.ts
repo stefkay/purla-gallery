@@ -1,4 +1,4 @@
-import type { LocalizedNumber, LocalizedString } from '@/types/locale';
+import type { LocalizedString } from '@/types/locale';
 import type { SanityImage } from '@/types/image';
 
 export type CategorySummary = {
@@ -21,7 +21,8 @@ export type Product = {
   metaDescription?: LocalizedString | null;
   images: SanityImage[];
   thumbnail?: SanityImage | null;
-  price?: LocalizedNumber | null;
+  /** Catalog amount in EUR, unrelated to the visitor locale. */
+  priceEur?: number | null;
   productNumber?: string | null;
   availability?: 'in_stock' | 'preorder' | 'out_of_stock' | null;
   category?: Category | null;
@@ -43,6 +44,8 @@ export type CmsImage = Omit<SanityImage, 'asset'> & {
 };
 
 export type CmsProduct = Omit<Product, 'slug' | 'title' | 'images' | 'thumbnail'> & {
+  /** Compatibility projection of the old EUR amount only. */
+  legacyPriceEur?: number | null;
   slug?: { current?: string | null } | null;
   title?: LocalizedString | null;
   images?: (CmsImage | null)[] | null;
