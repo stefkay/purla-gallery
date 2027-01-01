@@ -14,12 +14,14 @@ import { useRouter } from 'next/router';
 import { useTranslation } from '@/utils/translation';
 import { getLocale, getLocalizedText } from '@/types/locale';
 import ProductCard from '@/components/ProductCard';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useHydrated } from '@/hooks/useHydrated';
 import Link from 'next/link';
 import Image from 'next/image';
 import { urlFor } from '@/sanity/lib/imageUrl';
 import { getGalleryImageSizes } from '@/utils/imageSizes';
+import { getGalleryPage } from '@/utils/pagination';
+import GalleryPagination from '@/components/GalleryPagination';
 
 export async function getStaticProps() {
   const products = (await fetchGalleryProducts()).map((product) => toPieceCard(product));
@@ -49,6 +51,22 @@ const Gallery = ({
       hydrated ? router.query.category : null,
       hydrated ? router.query.subcategory : null
     );
+  const { page, pageCount, total, start, end, items } = getGalleryPage(
+    filteredProducts,
+    hydrated ? router.query.page : null
+  );
+  const resultsCount = useRef<HTMLParagraphElement>(null);
+  const paginationRequested = useRef(false);
+
+  // Only explicit pagination navigation moves focus, not initial hydration,
+  // category selection, view toggles or browser history traversal.
+  useEffect(() => {
+    if (!paginationRequested.current) return;
+    paginationRequested.current = false;
+    resultsCount.current?.focus({ preventScroll: true });
+    resultsCount.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, [page]);
+
   const filters: [string | null, string][] = [[null, t.allPieces], ...categories.entries()];
 
   const subfilters: [string | null, string][] = [
@@ -141,19 +159,23 @@ const Gallery = ({
           </div>
         </div>
       )}
-      <p role="status" className="gallery-count">
-        {filteredProducts.length}{' '}
-        {filteredProducts.length === 1 ? t.pieceCountSingle : t.pieceCount}
+      <p ref={resultsCount} role="status" tabIndex={-1} className="gallery-count">
+        {pageCount > 1
+          ? t.galleryCountRange
+              .replace('{start}', String(start))
+              .replace('{end}', String(end))
+              .replace('{total}', String(total))
+          : `${total} ${total === 1 ? t.pieceCountSingle : t.pieceCount}`}
       </p>
       <div
-        key={`${view}-${activeCategory}-${activeSubcategory}`}
+        key={`${view}-${activeCategory}-${activeSubcategory}-${page}`}
         className={
           view === 'grid'
             ? `gallery-results gallery-grid${gridClass}`
             : 'gallery-results border-t editorial-rule'
         }
       >
-        {filteredProducts.map((product, index) =>
+        {items.map((product, index) =>
           view === 'grid' ? (
             <ProductCard
               key={product._id}
@@ -196,6 +218,17 @@ const Gallery = ({
           )
         )}
       </div>
+      {pageCount > 1 && (
+        <GalleryPagination
+          category={activeCategory}
+          subcategory={activeSubcategory}
+          page={page}
+          pageCount={pageCount}
+          onNavigate={() => {
+            paginationRequested.current = true;
+          }}
+        />
+      )}
       {!filteredProducts.length && <p className="py-16 text-text-secondary">{t.noPieces}</p>}
     </div>
   );

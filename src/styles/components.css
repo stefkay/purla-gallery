@@ -104,6 +104,18 @@
 .gallery-count {
   @apply mb-5 text-sm text-text-secondary;
 }
+.gallery-pagination {
+  @apply mt-12 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 border-t border-border pt-5 sm:grid-cols-[1fr_auto_1fr] sm:gap-x-4;
+}
+.gallery-pagination-numbers {
+  @apply flex flex-wrap items-center justify-center gap-1;
+}
+.gallery-pagination-link {
+  @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border-b border-transparent px-2 text-sm text-text-secondary transition-colors hover:border-border hover:text-text focus-visible:outline focus-visible:outline-offset-2 aria-[current=page]:border-text aria-[current=page]:text-text;
+}
+.gallery-pagination-disabled {
+  @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2 text-sm text-text-secondary opacity-50;
+}
 .gallery-index-photo {
   @apply object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none;
 }
