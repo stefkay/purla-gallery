@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import type { Product } from '../types/product';
 import { getProductTitle, getProductPath } from '../utils/catalog.ts';
 import type { Locale } from '../types/locale';
+import { getPublishedPrivacyNotice } from '../config/privacy.ts';
 
 const testSiteKey = '1x00000000000000000000AA';
 const testSecret = '1x0000000000000000000000000000000AA';
@@ -26,7 +27,10 @@ export type InquiryConfig = {
 
 // Off by default. Local test keys cannot enable a public deployment. The WAF
 // flag is an operator attestation, not a substitute for configuring the rule.
-export function getInquiryConfig(env: NodeJS.ProcessEnv = process.env): InquiryConfig | null {
+export function getInquiryConfig(
+  env: NodeJS.ProcessEnv = process.env,
+  privacyNoticePublished = Boolean(getPublishedPrivacyNotice())
+): InquiryConfig | null {
   const {
     INQUIRY_MODE: mode,
     INQUIRY_ORIGIN: origin,
@@ -65,7 +69,9 @@ export function getInquiryConfig(env: NodeJS.ProcessEnv = process.env): InquiryC
   const deployed =
     env.VERCEL === '1' && url.protocol === 'https:' && env.INQUIRY_WAF_READY === 'true';
   if (mode === 'test' && !(local || (deployed && env.VERCEL_ENV === 'preview'))) return null;
-  if (mode === 'live' && !(deployed && env.VERCEL_ENV === 'production')) return null;
+  // Live sending requires an approved notice. Test mode is unchanged.
+  if (mode === 'live' && !(deployed && env.VERCEL_ENV === 'production' && privacyNoticePublished))
+    return null;
   if (mode === 'test' && from !== 'onboarding@resend.dev') return null;
   if (mode === 'live' && /@(?:[^@]+\.)?resend\.dev$/i.test(from)) return null;
 

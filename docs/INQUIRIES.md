@@ -28,7 +28,7 @@ Preview is off unless separately configured. Use deployment protection and a sep
 
 ## Production — separate owner-approved activation
 
-Do not activate until the brand/domain, hosting plan, privacy notice and security settings have been reviewed.
+Do not activate until the brand/domain, hosting plan, privacy notice and security settings have been reviewed. Complete the [privacy checklist and bilingual draft](PRIVACY.md) and publish the approved notice in the reviewed application configuration first. Live sending will remain disabled in the server configuration until a published notice exists; test mode is unaffected.
 
 1. Choose and register a domain, configure it on Vercel, and verify a sending domain/subdomain in Resend using the DNS records supplied by Resend (SPF/DKIM; review DMARC). An address on that verified domain is the sender; the existing Gmail can remain the private recipient. It is not necessary to buy a mailbox for the sending address merely to deliver to Gmail.
 2. Create a separate real Cloudflare Turnstile managed widget for the exact canonical production hostname. Use a sending-only Resend key restricted to the verified domain. Keep the public site key and secret separate.

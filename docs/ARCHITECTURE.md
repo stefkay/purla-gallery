@@ -99,6 +99,8 @@ The proposed structure is intentionally close to today's code. Move files only w
 
 ### Security and operational guardrails
 
+- The privacy notice is version-controlled rather than CMS-authored legal copy. Both languages, the public controller name/contact and the revision date must be supplied in the approved configuration; otherwise the privacy routes return 404 and the footer, Contact and sitemap omit them. Live inquiry configuration requires the same published notice on the server; safe test mode is unchanged. The draft and actual integration/retention/transfer review are in [PRIVACY.md](PRIVACY.md), not bundled as public text. No private owner or recipient data is embedded.
+
 - Use public read access for public content only; keep any privileged tokens server-side. Production editing remains authenticated in Studio.
 - Keep the image optimizer limited to the required Sanity project/dataset where practical. Validate CMS-provided links and safely serialize structured SEO data.
 - The public Next.js application sets a small enforced CSP (no framing or plug-in objects, same-origin base URI and form targets), legacy frame denial, Permissions-Policy for unused camera/microphone/geolocation, existing nosniff/referrer/noindex headers and disables the framework disclosure header. These do not restrict resource loading or replace a full XSS-focused CSP. Keep the separate Studio unaffected; evaluate stricter script/style policies in a dedicated compatibility-tested change to preserve SSG/ISR and Turnstile. Verify actual hosting headers and operator security controls using the [launch checklist](LAUNCH.md).
