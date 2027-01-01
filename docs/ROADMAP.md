@@ -119,7 +119,9 @@ Approved visual direction: evolve the existing editorial minimalism with a full-
 - [x] Implement shared localized SEO metadata, social previews, canonical/alternate URLs, robots and published catalog sitemap. See [SEO setup](SEO.md).
 - [x] Reduce page payloads and unnecessary prefetch; prioritize responsive leading images. See [performance comparison](PERFORMANCE.md).
 - [ ] Review numbered gallery pagination with representative published models, including filters, direct links, keyboard/focus, small screen layout and both languages.
-- [ ] Verify SEO on the approved production domain, image quality/optimization, accessibility and real mobile/desktop Core Web Vitals.
+- [ ] Review accessibility improvements (mobile dialog, keyboard/focus, form contrast and status feedback) and complete the [WCAG 2.2 AA review checklist](ACCESSIBILITY.md).
+- [ ] Measure and improve real mobile/desktop Core Web Vitals; confirm any changes with repeatable before/after checks. See [performance plan](PERFORMANCE.md).
+- [ ] Review bilingual actual content and image descriptions, then verify SEO on the approved production domain. See [SEO checklist](SEO.md).
 - [ ] Review domain, hosting, email authentication, account security, backup and privacy requirements; agree on analytics only if needed.
 - [ ] Perform final production-readiness review with the owner before deployment.
 

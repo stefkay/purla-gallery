@@ -63,6 +63,7 @@
   "inquireAboutPiece": "Запитване за тази творба",
   "inquiryAbout": "Запитването е за",
   "inquiryGeneral": "Изпратете общо запитване",
+  "inquiryRequiredFields": "Всички полета са задължителни.",
   "inquiryName": "Име",
   "inquiryEmail": "Имейл",
   "inquiryMessage": "Съобщение",

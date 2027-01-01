@@ -22,6 +22,7 @@ module.exports = {
           secondary: 'rgb(var(--color-text-secondary) / <alpha-value>)',
         },
         border: 'rgb(var(--color-border) / <alpha-value>)',
+        control: 'rgb(var(--color-control) / <alpha-value>)',
 
         // Semantic colors with opacity support
         primary: {

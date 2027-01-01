@@ -84,14 +84,13 @@ export default function InquiryForm({ siteKey, locale, productId, disabled }: Pr
   }[status];
 
   return (
-    <form
-      method="post"
-      action="/api/inquiry"
-      onSubmit={handleSubmit}
-      className="space-y-5"
-      aria-busy={status === 'sending'}
-    >
-      <fieldset disabled={disabled || !siteKey || status === 'sending'} className="space-y-5">
+    <form method="post" action="/api/inquiry" onSubmit={handleSubmit} className="space-y-5">
+      <fieldset
+        disabled={disabled || !siteKey || status === 'sending'}
+        aria-busy={status === 'sending'}
+        className="min-w-0 space-y-5"
+      >
+        <legend className="text-sm text-text-secondary">{t.inquiryRequiredFields}</legend>
         <div>
           <label htmlFor="inquiry-name" className="inquiry-label">
             {t.inquiryName}

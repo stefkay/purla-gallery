@@ -9,6 +9,7 @@ export default function ThemeSwitcher() {
 
   return (
     <button
+      type="button"
       onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
       className="theme-toggle"
       aria-label={theme === 'light' ? t.switchToDark : t.switchToLight}
