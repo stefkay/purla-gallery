@@ -1,4 +1,5 @@
 import {defineType} from 'sanity'
+import {imageAltFields} from './imageAltFields'
 
 export const homepageSettingsType = defineType({
   name: 'homepageSettings',
@@ -46,9 +47,7 @@ export const homepageSettingsType = defineType({
         'Optional: upload an editorial photo. If a hero piece is selected, this replaces its main photo; otherwise it is unlinked. Leave both empty to use the newest piece.',
       type: 'image',
       options: {hotspot: true},
-      fields: [
-        {name: 'alt', title: 'Alt text', type: 'string', validation: (rule) => rule.required()},
-      ],
+      fields: imageAltFields(),
     },
     {
       name: 'featuredProducts',
@@ -104,9 +103,7 @@ export const homepageSettingsType = defineType({
           description: 'Optional: a photo of the studio, material or detail of a piece.',
           type: 'image',
           options: {hotspot: true},
-          fields: [
-            {name: 'alt', title: 'Alt text', type: 'string', validation: (rule) => rule.required()},
-          ],
+          fields: imageAltFields(),
         },
       ],
     },

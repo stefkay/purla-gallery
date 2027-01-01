@@ -2,6 +2,7 @@
 export type SanityImage = {
   _key?: string | null;
   alt?: string | null;
+  altBg?: string | null;
   asset: {
     _type?: 'reference';
     _ref: string;

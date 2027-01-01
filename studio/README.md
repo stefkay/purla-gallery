@@ -93,3 +93,16 @@ may still serve the cached page). Clearing fields or unpublishing the Homepage
 document restores the default composition. No new environment variables are
 required, and the optional promotional announcement stays in Site settings.
 Studio schema deployment remains separate and requires owner approval.
+
+## Content and SEO for a new product
+
+See the [bilingual content checklist](../docs/SEO.md#content-checklist-in-sanity)
+for the recommended order and examples. Fill the actual titles, descriptions,
+category, photos, and unique reference first. The optional SEO Meta Title and
+SEO Meta Description fields are overrides, not required duplicate copy.
+
+The existing image Alt text field is now labeled **Alt text (English)**;
+add **Alt text (Bulgarian)** when editing each gallery, thumbnail, hero and
+story photo. The previous string and asset references are kept, so previously
+published photos remain usable without migration. Bulgarian alt and SEO
+length guidance are warnings, not publishing blockers.

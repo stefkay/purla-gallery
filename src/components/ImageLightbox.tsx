@@ -1,3 +1,4 @@
+import { getImageAlt } from '@/utils/imageAlt';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -9,13 +10,15 @@ import {
 import { useTranslation } from '@/utils/translation';
 import { urlFor } from '@/sanity/lib/imageUrl';
 import type { SanityImage } from '@/types/image';
+import type { Locale } from '@/types/locale';
 
 type ImageLightboxProps = {
   images: SanityImage[];
   title: string;
+  locale: Locale;
 };
 
-export default function ImageLightbox({ images, title }: ImageLightboxProps) {
+export default function ImageLightbox({ images, title, locale }: ImageLightboxProps) {
   const t = useTranslation();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -55,7 +58,7 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
   if (!activeImage) return null;
 
   const photoLabel = (index: number) =>
-    `${index + 1} / ${images.length} — ${images[index].alt || title}`;
+    `${index + 1} / ${images.length} — ${getImageAlt(images[index], locale, title)}`;
 
   return (
     <div className="detail-media">
@@ -69,7 +72,7 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
       >
         <Image
           src={urlFor(activeImage).width(1600).fit('max').url()}
-          alt={activeImage.alt || title}
+          alt={getImageAlt(activeImage, locale, title)}
           fill
           preload={activeIndex === 0}
           fetchPriority={activeIndex === 0 ? 'high' : undefined}
@@ -152,7 +155,7 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
             <div className="lightbox-stage">
               <Image
                 src={urlFor(activeImage).width(2200).fit('max').url()}
-                alt={activeImage.alt || title}
+                alt={getImageAlt(activeImage, locale, title)}
                 fill
                 sizes="(max-width: 639px) 100vw, 85vw"
                 className="object-contain"
