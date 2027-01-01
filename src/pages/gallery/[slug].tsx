@@ -30,7 +30,11 @@ export const getStaticPaths: GetStaticPaths = async () => {
   return getGalleryPaths(await fetchGalleryProducts());
 };
 
-export const getStaticProps: GetStaticProps<DetailPageProps> = async ({ params, locale }) => {
+export const getStaticProps: GetStaticProps<DetailPageProps> = async ({
+  params,
+  locale,
+  defaultLocale,
+}) => {
   const result = getProductPage(await fetchGalleryProducts(), params?.slug);
   if (!('props' in result)) return result;
   const props = await result.props;
@@ -39,7 +43,7 @@ export const getStaticProps: GetStaticProps<DetailPageProps> = async ({ params, 
     props: {
       ...props,
       // Format once for the route locale so SSR and hydration use the same string.
-      formattedPrice: formatCatalogPrice(props.product.priceEur, getLocale(locale)),
+      formattedPrice: formatCatalogPrice(props.product.priceEur, locale ?? defaultLocale ?? 'en'),
       contactAvailable: Boolean(getInquiryConfig()),
       siteOrigin: getIndexableOrigin(),
     },

@@ -76,3 +76,15 @@ test('catalog price formatting uses the route locale without converting EUR', ()
     assert.equal(formatCatalogPrice(legacy.priceEur, locale), formatCatalogPrice(29.9, locale));
   }
 });
+
+test('catalog price formatting supports new language and region tags without a locale mapping', () => {
+  const price = 1234567.89;
+  assert.equal(formatCatalogPrice(price, 'de-DE').replace(/\s/g, ' '), '1.234.567,89 €');
+  assert.equal(formatCatalogPrice(price, 'fr-FR').replace(/\s/g, ' '), '1 234 567,89 €');
+  assert.equal(formatCatalogPrice(price, 'en-IN'), '€12,34,567.89');
+  assert.equal(formatCatalogPrice(price, 'en-GB'), '€1,234,567.89');
+  assert.equal(
+    formatCatalogPrice(price, 'ar-EG'),
+    new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EUR' }).format(price)
+  );
+});
