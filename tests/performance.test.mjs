@@ -36,7 +36,7 @@ const doc = (id, fields = {}) => ({
   description: { en: 'Detail description', bg: 'Описание' },
   metaTitle: { en: 'SEO title' },
   metaDescription: { en: 'SEO text' },
-  price: { en: 15 },
+  priceEur: 15,
   availability: 'in_stock',
   tags: ['tag'],
   productNumber: 'SKU',

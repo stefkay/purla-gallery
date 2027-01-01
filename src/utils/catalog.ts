@@ -46,8 +46,15 @@ export function eligibleProducts(documents: CmsProduct[]): Product[] {
       continue;
 
     slugs.add(slug);
+    // New EUR amount takes priority, including zero. Older published records
+    // retain only their previous EUR amount; BGN is not read or converted.
+    const { legacyPriceEur, ...piece } = document;
+    const price = piece.priceEur ?? legacyPriceEur;
+    const priceEur =
+      typeof price === 'number' && Number.isFinite(price) && price >= 0 ? price : null;
     products.push({
-      ...document,
+      ...piece,
+      priceEur,
       slug: { current: slug },
       title,
       images,

@@ -67,12 +67,35 @@ export const productType = defineType({
       ],
     },
     {
+      name: 'priceEur',
+      title: 'Price (EUR)',
+      description:
+        'Optional catalog price in euro, independent of language. Enter an amount such as 29.90. If blank on an older piece, its previous EUR amount remains effective.',
+      type: 'number',
+      validation: (rule) => rule.min(0).precision(2),
+    },
+    {
+      // Retain the old object so Sanity recognizes existing records. No BGN
+      // value is shown or required; an existing EUR amount is a reference only.
       name: 'price',
-      title: 'Price',
+      title: 'Previous EUR price (read-only)',
+      description:
+        'Copy the existing EUR amount to Price (EUR) above if you want to adopt the new field. Clearing the new field restores the previous EUR amount.',
       type: 'object',
+      readOnly: true,
+      hidden: ({document}) => {
+        const previous = document?.price
+        return (
+          (document?.priceEur !== undefined && document?.priceEur !== null) ||
+          !previous ||
+          typeof previous !== 'object' ||
+          !('en' in previous) ||
+          typeof previous.en !== 'number'
+        )
+      },
       fields: [
-        {name: 'en', type: 'number', title: 'Price (EUR)', validation: (Rule) => Rule.required()},
-        {name: 'bg', type: 'number', title: 'Price (BGN)', validation: (Rule) => Rule.required()},
+        {name: 'en', type: 'number', title: 'Previous EUR amount', readOnly: true},
+        {name: 'bg', type: 'number', title: 'Legacy BGN amount', hidden: true, readOnly: true},
       ],
     },
     {
