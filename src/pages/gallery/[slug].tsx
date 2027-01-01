@@ -18,20 +18,28 @@ import { useTranslation } from '@/utils/translation';
 import ProductCard from '@/components/ProductCard';
 import ImageLightbox from '@/components/ImageLightbox';
 import { getInquiryConfig } from '@/server/inquiry';
+import { formatCatalogPrice } from '@/utils/price';
 
-type DetailPageProps = ProductPageProps & { contactAvailable: boolean; siteOrigin: string | null };
+type DetailPageProps = ProductPageProps & {
+  contactAvailable: boolean;
+  siteOrigin: string | null;
+  formattedPrice: string | null;
+};
 
 export const getStaticPaths: GetStaticPaths = async () => {
   return getGalleryPaths(await fetchGalleryProducts());
 };
 
-export const getStaticProps: GetStaticProps<DetailPageProps> = async ({ params }) => {
+export const getStaticProps: GetStaticProps<DetailPageProps> = async ({ params, locale }) => {
   const result = getProductPage(await fetchGalleryProducts(), params?.slug);
   if (!('props' in result)) return result;
+  const props = await result.props;
   return {
     ...result,
     props: {
-      ...(await result.props),
+      ...props,
+      // Format once for the route locale so SSR and hydration use the same string.
+      formattedPrice: formatCatalogPrice(props.product.priceEur, getLocale(locale)),
       contactAvailable: Boolean(getInquiryConfig()),
       siteOrigin: getIndexableOrigin(),
     },
@@ -45,6 +53,7 @@ export default function ProductPage({
   related,
   contactAvailable,
   siteOrigin,
+  formattedPrice,
 }: DetailPageProps) {
   const router = useRouter();
   const locale = getLocale(router.locale);
@@ -79,6 +88,12 @@ export default function ProductPage({
 
           <div className="detail-information">
             <h1 className="detail-title">{title}</h1>
+            {formattedPrice !== null && (
+              <p className="detail-price">
+                <span className="sr-only">{t.price}: </span>
+                {formattedPrice}
+              </p>
+            )}
             {description && <p className="detail-description">{description}</p>}
 
             {contactAvailable && (

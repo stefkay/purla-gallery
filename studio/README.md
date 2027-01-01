@@ -123,9 +123,12 @@ amount, no EUR is inferred; enter the correct EUR amount yourself if needed.
 
 The BGN field is hidden and not validated or used by the catalog. Existing
 legacy data is preserved, not converted or deleted. No bulk copying/migration
-or publication is required. Review older values manually before any future
-price display or checkout. Prices are not currently rendered in the gallery;
-no payment or currency-conversion service is configured.
+or publication is required. Review existing EUR amounts before merging the
+public detail-price change: both new and fallback EUR prices are displayed on
+the detail page, with the current website language’s number formatting and
+two decimal places. Pieces without a valid amount show no price. Home and
+gallery cards remain price-free. No payment or currency-conversion service
+is configured.
 
 Restart the updated local Studio after merging its schema, or deploy a hosted
 Studio only when approved. Changes to product documents are normal editorial

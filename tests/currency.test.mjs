@@ -7,6 +7,7 @@ import {
   toPieceCard,
 } from '../src/utils/catalog.ts';
 import { productsQuery } from '../src/sanity/lib/queries.ts';
+import { formatCatalogPrice } from '../src/utils/price.ts';
 
 const record = (id, fields = {}) => ({
   _id: id,
@@ -56,4 +57,22 @@ test('GROQ reads the new EUR field and previous EUR amount only, never the BGN v
   assert.match(productsQuery, /\bpriceEur\s*,/);
   assert.match(productsQuery, /"legacyPriceEur"\s*:\s*price\.en/);
   assert.doesNotMatch(productsQuery, /price\.bg\b|\bprice\s*[,{}]/);
+});
+
+test('catalog price formatting uses the route locale without converting EUR', () => {
+  assert.equal(formatCatalogPrice(29.9, 'en'), '€29.90');
+  assert.equal(formatCatalogPrice(29.9, 'bg').replace(/\s/g, ' '), '29,90 €');
+  assert.equal(formatCatalogPrice(0, 'en'), '€0.00');
+  assert.equal(formatCatalogPrice(-0, 'bg').replace(/\s/g, ' '), '0,00 €');
+  assert.equal(formatCatalogPrice(12, 'en'), '€12.00');
+  assert.equal(formatCatalogPrice(12, 'bg').replace(/\s/g, ' '), '12,00 €');
+  for (const locale of ['en', 'bg']) {
+    assert.equal(formatCatalogPrice(null, locale), null);
+    assert.equal(formatCatalogPrice(undefined, locale), null);
+    for (const value of [-1, NaN, Infinity, '19.90']) {
+      assert.equal(formatCatalogPrice(value, locale), null);
+    }
+    const [legacy] = eligibleProducts([record('legacy', { legacyPriceEur: 29.9 })]);
+    assert.equal(formatCatalogPrice(legacy.priceEur, locale), formatCatalogPrice(29.9, locale));
+  }
 });

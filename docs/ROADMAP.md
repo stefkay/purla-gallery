@@ -122,7 +122,7 @@ Approved visual direction: evolve the existing editorial minimalism with a full-
 - [ ] Review accessibility improvements (mobile dialog, keyboard/focus, form contrast and status feedback) and complete the [WCAG 2.2 AA review checklist](ACCESSIBILITY.md).
 - [ ] Measure and improve real mobile/desktop Core Web Vitals; confirm any changes with repeatable before/after checks. See [performance plan](PERFORMANCE.md).
 - [ ] Review the optional locale-specific SEO override and image alt enhancements; correct existing bilingual content in Studio (see [content checklist](SEO.md#content-checklist-in-sanity)), then verify SEO on the approved production domain.
-- [ ] Review the EUR-only catalog price field, previous EUR fallback and Studio editing workflow. Keep existing BGN records untouched; no exchange-rate service, price display or commerce in this PR. See [price setup](../studio/README.md#edit-product-prices-eur-only).
+- [ ] Review the EUR-only catalog price field, previous EUR fallback and Studio editing workflow. Review locale-formatted optional EUR price on detail pages in both languages. Keep existing BGN records untouched; defer multi-currency pricing and conversion to an approved payment integration. No checkout or other commerce infrastructure. See [price setup](../studio/README.md#edit-product-prices-eur-only).
 - [ ] Review domain, hosting, email authentication, account security, backup and privacy requirements; agree on analytics only if needed.
 - [ ] Perform final production-readiness review with the owner before deployment.
 
