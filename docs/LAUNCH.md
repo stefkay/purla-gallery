@@ -44,6 +44,10 @@ A stricter resource-loading CSP requires a separate compatibility review, starti
 - [ ] On the approved canonical host confirm HTTPS, redirects, headers, robots/sitemap, reciprocal language links and Search Console. Verify noindex stays on non-production deployments and that the production origin is indexable only when approved.
 - [ ] Record the known-good Vercel deployment, last verified backup and account recovery details privately. If a release breaks inquiries, disable INQUIRY_MODE and redeploy; roll back the website to the known-good deployment if appropriate. Reverting code does not undo Sanity edits. Never import over production without separate approval and a recovery plan.
 
+## Optional newsletter (separate activation)
+
+- [ ] Before enabling newsletter collection, complete the [newsletter-specific consent, safety and provider checklist](NEWSLETTER.md#activation-and-acceptance-checks-future-implementation). Existing inquiry readiness is not sufficient. Confirm newsletter privacy disclosure, independently gated signup and verification, unsubscribe behavior, actual provider limits, domain authentication and tracking settings. No list imports or live broadcast during routine technical review.
+
 ## Sanity backup (owner runs locally)
 
 Use the installed Studio CLI and an authenticated Sanity session with appropriate read access. Verify the project and dataset in studio/sanity.config.ts first. Run from the repository root:

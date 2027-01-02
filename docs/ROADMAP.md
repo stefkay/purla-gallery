@@ -128,6 +128,12 @@ Approved visual direction: evolve the existing editorial minimalism with a full-
 
 Acceptance: complete bilingual portfolio and inquiry experience; content is manageable from Sanity; no placeholder products or copy.
 
+### 8. Newsletter (preparation approved)
+
+- [x] Record the email-only newsletter scope, consent language, security boundaries and candidate Resend workflow in [NEWSLETTER.md](NEWSLETTER.md).
+- [ ] Approve the specific verification/consent storage design and provider configuration, then implement the accessible optional localized signup section and verified opt-in in a focused PR. No live collection until the updated privacy notice and launch safeguards are approved.
+- [ ] Verify unsubscribes, consent evidence, quota, abuse controls and a private owner-reviewed test edition before activating public signup.
+
 ## Dependency evaluation snapshot (2026-12-27)
 
 These are audit-time candidates, not an instruction to install indiscriminately. Recheck npm, release notes, peer dependencies and advisories immediately before editing. The actual dependency PR determines the final compatible versions.
