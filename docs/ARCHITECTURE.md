@@ -123,6 +123,10 @@ If online sales are approved, use explicit ISO 4217 currency and integer minor-u
 
 Do not add cart state, checkout, payment APIs, auth, inventory reservations or order services now. Choose the simplest implementation when the actual selling model is agreed.
 
+## Newsletter readiness (planned, not enabled)
+
+The owner approved preparation of an optional, email-only newsletter for new pieces and promotions. Keep newsletter consent and contact data separate from inquiries, the public Sanity catalog and future checkout. Prefer confirmed opt-in, a dedicated provider-managed list, minimal private consent metadata, accessible withdrawal and manual owner-controlled campaigns. No live collection or new infrastructure until the approved privacy disclosure, provider and security prerequisites are ready. See [NEWSLETTER.md](NEWSLETTER.md) for the scope, target flow and checks.
+
 ## Decisions deferred
 
 - App Router migration, monorepo/workspaces, Tailwind 4, and major framework/tooling migrations without a concrete benefit.
