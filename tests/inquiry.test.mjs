@@ -39,7 +39,7 @@ const production = {
   TURNSTILE_SECRET_KEY: 'real-secret-key-fixture',
   INQUIRY_WAF_READY: 'true',
 };
-const live = getInquiryConfig(production);
+const live = getInquiryConfig(production, true);
 const image = {
   asset: { _ref: 'image-example-600x800-jpg', url: 'https://example.net/image.jpg' },
 };
@@ -75,8 +75,9 @@ test('sending defaults to disabled; test mode is only localhost development or a
   assert.equal(getInquiryConfig({ ...preview, INQUIRY_WAF_READY: 'false' }), null);
 });
 
-test('production requires explicit live mode, correct origin, WAF attestation and real Turnstile credentials', () => {
+test('production requires explicit live mode, a published privacy notice, correct origin, WAF attestation and real Turnstile credentials', () => {
   assert.equal(live.mode, 'live');
+  assert.equal(getInquiryConfig(production, false), null);
   for (const change of [
     { INQUIRY_MODE: 'off' },
     { VERCEL_ENV: 'preview' },
@@ -89,7 +90,11 @@ test('production requires explicit live mode, correct origin, WAF attestation an
     { TURNSTILE_SECRET_KEY: local.TURNSTILE_SECRET_KEY },
     { INQUIRY_TO_EMAIL: 'owner@example.net\r\nBcc: other@example.net' },
   ])
-    assert.equal(getInquiryConfig({ ...production, ...change }), null, JSON.stringify(change));
+    assert.equal(
+      getInquiryConfig({ ...production, ...change }, true),
+      null,
+      JSON.stringify(change)
+    );
 });
 
 test('valid fields normalize input; malformed or unexpected fields fail closed', () => {

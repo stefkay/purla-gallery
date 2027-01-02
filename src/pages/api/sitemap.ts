@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { fetchGalleryProducts } from '@/sanity/lib/catalog';
 import { GALLERY_REVALIDATE_SECONDS, getProductPath } from '@/utils/catalog';
 import { getIndexableOrigin, getSitemapXml } from '@/utils/seo';
+import { getPublishedPrivacyNotice, PRIVACY_PATH } from '@/config/privacy';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store');
@@ -19,6 +20,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       '/',
       '/gallery',
       '/contact',
+      ...(getPublishedPrivacyNotice() ? [PRIVACY_PATH] : []),
       ...products.map(getProductPath),
     ]);
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');

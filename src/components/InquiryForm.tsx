@@ -1,5 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from '@/utils/translation';
+import { getPublishedPrivacyNotice, PRIVACY_PATH } from '@/config/privacy';
+import Link from 'next/link';
 import type { Locale } from '@/types/locale';
 import TurnstileWidget from './TurnstileWidget';
 
@@ -135,6 +137,17 @@ export default function InquiryForm({ siteKey, locale, productId, disabled }: Pr
         </div>
         <p id="inquiry-privacy" className="text-sm leading-6 text-text-secondary">
           {t.inquiryPrivacy}
+          {getPublishedPrivacyNotice() && (
+            <>
+              {' '}
+              <Link
+                href={PRIVACY_PATH}
+                className="underline underline-offset-4 focus-visible:outline"
+              >
+                {t.privacyTitle}
+              </Link>
+            </>
+          )}
         </p>
         {!disabled && siteKey && (
           <TurnstileWidget
