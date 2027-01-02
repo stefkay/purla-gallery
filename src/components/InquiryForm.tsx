@@ -41,7 +41,7 @@ export default function InquiryForm({ siteKey, locale, productId, disabled }: Pr
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: data.get('name'),
+          name: data.get('name') || null,
           email: data.get('email'),
           message: data.get('message'),
           locale,
@@ -101,7 +101,6 @@ export default function InquiryForm({ siteKey, locale, productId, disabled }: Pr
             id="inquiry-name"
             name="name"
             autoComplete="name"
-            required
             maxLength={100}
             className="inquiry-input"
           />
@@ -131,9 +130,12 @@ export default function InquiryForm({ siteKey, locale, productId, disabled }: Pr
             required
             minLength={10}
             maxLength={2000}
-            aria-describedby="inquiry-privacy"
+            aria-describedby="inquiry-sensitive inquiry-privacy"
             className="inquiry-input resize-y"
           />
+          <p id="inquiry-sensitive" className="mt-2 text-sm leading-6 text-text-secondary">
+            {t.inquirySensitiveNotice}
+          </p>
         </div>
         <p id="inquiry-privacy" className="text-sm leading-6 text-text-secondary">
           {t.inquiryPrivacy}
