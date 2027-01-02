@@ -1,3 +1,5 @@
+import { fetchAnnouncementSnapshot } from '@/sanity/lib/announcement';
+import type { AnnouncementSnapshot } from '@/utils/announcement';
 import { fetchGalleryProducts } from '@/sanity/lib/catalog';
 import {
   getGalleryPaths,
@@ -21,6 +23,7 @@ import { getInquiryConfig } from '@/server/inquiry';
 import { formatCatalogPrice } from '@/utils/price';
 
 type DetailPageProps = ProductPageProps & {
+  announcementSnapshot: AnnouncementSnapshot | null;
   contactAvailable: boolean;
   siteOrigin: string | null;
   formattedPrice: string | null;
@@ -35,13 +38,18 @@ export const getStaticProps: GetStaticProps<DetailPageProps> = async ({
   locale,
   defaultLocale,
 }) => {
-  const result = getProductPage(await fetchGalleryProducts(), params?.slug);
+  const [products, announcementSnapshot] = await Promise.all([
+    fetchGalleryProducts(),
+    fetchAnnouncementSnapshot(),
+  ]);
+  const result = getProductPage(products, params?.slug);
   if (!('props' in result)) return result;
   const props = await result.props;
   return {
     ...result,
     props: {
       ...props,
+      announcementSnapshot,
       // Format once for the route locale so SSR and hydration use the same string.
       formattedPrice: formatCatalogPrice(props.product.priceEur, locale ?? defaultLocale ?? 'en'),
       contactAvailable: Boolean(getInquiryConfig()),

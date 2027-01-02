@@ -1,20 +1,30 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import { getLocale, getLocalizedText, type LocalizedString } from '@/types/locale';
+import { getLocale } from '@/types/locale';
+import {
+  getActiveAnnouncement,
+  getNextAnnouncementChange,
+  type AnnouncementSnapshot,
+} from '@/utils/announcement';
 
-type Announcement = {
-  enabled?: boolean;
-  message?: LocalizedString | null;
-  linkText?: LocalizedString | null;
-  linkUrl?: string;
-  startDate?: string;
-  endDate?: string;
-};
+const REFRESH_INTERVAL = 60000;
 
-export default function AnnouncementBar() {
-  const [announcement, setAnnouncement] = useState<Announcement | null>(null);
-  const [now, setNow] = useState(0);
+export default function AnnouncementBar({
+  initialSnapshot,
+}: {
+  initialSnapshot?: AnnouncementSnapshot | null;
+}) {
+  const [refreshed, setRefreshed] = useState<AnnouncementSnapshot | null>(null);
+  const [clock, setClock] = useState<number | null>(null);
   const { locale } = useRouter();
+  const initialAt = initialSnapshot?.at;
+  const snapshot = refreshed && refreshed.at >= (initialAt ?? 0) ? refreshed : initialSnapshot;
+  // The initial render (including hydration) uses the time captured with the
+  // static page, not the browser's clock. Subsequent updates use real time.
+  const now = Math.max(snapshot?.at ?? 0, clock ?? 0);
+  const announcement = snapshot?.announcement;
+  const nextChange = getNextAnnouncementChange(announcement, now);
+
   useEffect(() => {
     const controller = new AbortController();
     const refresh = async () => {
@@ -24,40 +34,47 @@ export default function AnnouncementBar() {
           cache: 'no-store',
         });
         if (response.ok) {
-          setAnnouncement(await response.json());
-          setNow(Date.now());
+          const announcement = await response.json();
+          if (!controller.signal.aborted) {
+            const at = Date.now();
+            setRefreshed({ announcement, at });
+            setClock(at);
+          }
         }
       } catch {
-        /* Keep the optional banner hidden on initial network failure. */
+        // Keep the last known data on a temporary network failure.
       }
     };
-    void refresh();
-    const polling = window.setInterval(() => void refresh(), 60000);
-    const clock = window.setInterval(() => setNow(Date.now()), 1000);
+    if (initialAt === undefined || Date.now() - initialAt >= REFRESH_INTERVAL) void refresh();
+    const polling = window.setInterval(() => void refresh(), REFRESH_INTERVAL);
+    const clockSync = window.setTimeout(() => setClock(Date.now()), 0);
     return () => {
       controller.abort();
-      clearInterval(polling);
-      clearInterval(clock);
+      window.clearInterval(polling);
+      window.clearTimeout(clockSync);
     };
-  }, []);
-  const language = getLocale(locale);
-  const message = getLocalizedText(announcement?.message, language);
-  if (!announcement?.enabled || !message || !now) return null;
-  const start = announcement.startDate ? Date.parse(announcement.startDate) : -Infinity;
-  const end = announcement.endDate ? Date.parse(announcement.endDate) : Infinity;
-  if (Number.isNaN(start) || Number.isNaN(end) || now < start || now >= end) return null;
-  const url = announcement.linkUrl?.trim();
-  const safeUrl =
-    url && (/^https?:\/\//i.test(url) || /^\/(?!\/|\\)/.test(url)) && !/[\\\u0000-\u0020]/.test(url)
-      ? url
-      : null;
-  const linkText = getLocalizedText(announcement.linkText, language);
+  }, [initialAt]);
+
+  useEffect(() => {
+    if (nextChange === null) return;
+    // The maximum timeout is roughly 24.8 days. Polling still refreshes data
+    // and time for promotions scheduled further ahead.
+    const timeout = window.setTimeout(
+      () => setClock(Date.now()),
+      Math.min(2147483647, Math.max(0, nextChange - Date.now()))
+    );
+    return () => window.clearTimeout(timeout);
+  }, [nextChange]);
+
+  const active = getActiveAnnouncement(announcement, getLocale(locale), now);
+  if (!active) return null;
+
   return (
     <aside className="announcement-bar">
-      {message}
-      {safeUrl && linkText && (
-        <a href={safeUrl} className="announcement-link">
-          {linkText}
+      {active.message}
+      {active.link && (
+        <a href={active.link.href} className="announcement-link">
+          {active.link.text}
         </a>
       )}
     </aside>

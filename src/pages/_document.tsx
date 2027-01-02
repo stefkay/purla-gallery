@@ -11,12 +11,24 @@ class MyDocument extends Document {
           {/* Favicon */}
           <link rel="icon" href={BRAND.favicon} />
 
-          {/* Google Fonts or custom styles */}
-          <link rel="preconnect" href="https://fonts.googleapis.com" />
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+          {/* Local, versioned font files; only the initial regular faces are preloaded. */}
           <link
-            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap"
-            rel="stylesheet"
+            rel="preload"
+            href="/fonts/v1/dm-sans.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+          <link
+            rel="preload"
+            href={
+              this.props.locale === 'bg'
+                ? '/fonts/v1/cormorant-garamond-cyrillic.woff2'
+                : '/fonts/v1/cormorant-garamond-latin.woff2'
+            }
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
           />
         </Head>
         <body>

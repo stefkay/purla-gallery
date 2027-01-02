@@ -5,16 +5,18 @@ import ThemeSwitcher from '@/components/ThemeSwitcher';
 import Logo from '@/components/Logo';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
+import type { AnnouncementSnapshot } from '@/utils/announcement';
 import AnnouncementBar from './AnnouncementBar';
 
 type AppHeaderProps = {
   className?: string;
+  announcementSnapshot?: AnnouncementSnapshot | null;
 };
 
 // Matches Tailwind's existing md breakpoint for the desktop header.
 const desktopMedia = '(min-width: 768px)';
 
-export default function AppHeader({ className = '' }: AppHeaderProps) {
+export default function AppHeader({ className = '', announcementSnapshot }: AppHeaderProps) {
   const t = useTranslation();
   const { pathname, events } = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -96,7 +98,7 @@ export default function AppHeader({ className = '' }: AppHeaderProps) {
       <a href="#main-content" className="skip-link">
         {t.skipToContent}
       </a>
-      <AnnouncementBar />
+      <AnnouncementBar initialSnapshot={announcementSnapshot} />
       <div className="header-inner">
         <Link href="/" className="header-logo">
           <Logo />

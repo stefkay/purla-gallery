@@ -1,3 +1,4 @@
+import { fetchAnnouncementSnapshot } from '@/sanity/lib/announcement';
 import { getImageAlt } from '@/utils/imageAlt';
 import type { PieceCard } from '@/types/product';
 import PageSEO from '@/components/PageSEO';
@@ -25,9 +26,13 @@ import { getGalleryPage } from '@/utils/pagination';
 import GalleryPagination from '@/components/GalleryPagination';
 
 export async function getStaticProps() {
-  const products = (await fetchGalleryProducts()).map((product) => toPieceCard(product));
+  const [catalog, announcementSnapshot] = await Promise.all([
+    fetchGalleryProducts(),
+    fetchAnnouncementSnapshot(),
+  ]);
+  const products = catalog.map((product) => toPieceCard(product));
   return {
-    props: { products, siteOrigin: getIndexableOrigin() },
+    props: { products, announcementSnapshot, siteOrigin: getIndexableOrigin() },
     revalidate: GALLERY_REVALIDATE_SECONDS,
   };
 }

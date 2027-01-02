@@ -1,3 +1,4 @@
+import type { AnnouncementSnapshot } from '@/utils/announcement';
 import type { LegalContent, LegalSection } from '@/config/legal';
 import { getLocale } from '@/types/locale';
 import { getIndexableOrigin } from '@/utils/seo';
@@ -9,6 +10,7 @@ export type LegalPageProps = {
   updatedLabel: string;
   sections: LegalSection[];
   siteOrigin: string | null;
+  announcementSnapshot?: AnnouncementSnapshot | null;
 };
 
 export function getLegalPageProps(
