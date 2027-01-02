@@ -1,3 +1,5 @@
+import { fetchAnnouncementSnapshot } from '@/sanity/lib/announcement';
+import type { AnnouncementSnapshot } from '@/utils/announcement';
 import { BRAND } from '@/config/brand';
 import type { GetStaticProps } from 'next';
 import PageSEO from '@/components/PageSEO';
@@ -16,6 +18,7 @@ import { useTranslation } from '@/utils/translation';
 type Piece = { _id: string; title: LocalizedString; path: string; reference: string | null };
 type ContactProps = {
   pieces: Piece[];
+  announcementSnapshot: AnnouncementSnapshot | null;
   siteKey: string | null;
   testMode: boolean;
   siteOrigin: string | null;
@@ -23,7 +26,11 @@ type ContactProps = {
 
 export const getStaticProps: GetStaticProps<ContactProps> = async () => {
   const settings = getInquiryConfig();
-  const pieces = (await fetchGalleryProducts()).map((product) => ({
+  const [products, announcementSnapshot] = await Promise.all([
+    fetchGalleryProducts(),
+    fetchAnnouncementSnapshot(),
+  ]);
+  const pieces = products.map((product) => ({
     _id: product._id,
     title: product.title,
     path: getProductPath(product),
@@ -32,6 +39,7 @@ export const getStaticProps: GetStaticProps<ContactProps> = async () => {
   return {
     props: {
       pieces,
+      announcementSnapshot,
       siteKey: settings?.siteKey ?? null,
       testMode: settings?.mode === 'test',
       siteOrigin: getIndexableOrigin(),

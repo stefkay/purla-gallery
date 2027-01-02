@@ -9,6 +9,7 @@ import type {
   Product,
 } from '@/types/product';
 import { getLocalizedText, supportedLocales, type Locale } from '../types/locale.ts';
+import { GALLERY_PAGE_SIZE } from './pagination.ts';
 
 export const GALLERY_REVALIDATE_SECONDS = 60;
 
@@ -218,7 +219,9 @@ export function getGalleryDiscovery(products: Product[], locale: Locale) {
 
 export function getGalleryPaths(products: Product[]) {
   return {
-    paths: products.flatMap(({ slug }) =>
+    // Pre-render the first gallery page; remaining eligible pieces use the
+    // existing blocking fallback and are still included in the sitemap.
+    paths: products.slice(0, GALLERY_PAGE_SIZE).flatMap(({ slug }) =>
       supportedLocales.map((locale) => ({ params: { slug: slug.current }, locale }))
     ),
     fallback: 'blocking' as const,

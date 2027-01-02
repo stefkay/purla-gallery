@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { getGalleryPage } from '../src/utils/pagination.ts';
 import { getLocale, getLocalizedText } from '../src/types/locale.ts';
 import {
   eligibleProducts,
@@ -473,4 +474,33 @@ test('detail facts omit absent and blank fields, retaining meaningful labels and
   assert.deepEqual(getProductFacts({ ...sparse, size: '12 mm' }), [
     { label: 'size', value: '12 mm' },
   ]);
+});
+
+test('larger catalog prebuild stays bounded while category pagination and every detail remain available', () => {
+  const roots = [
+    { _id: 'jewelry', title: { en: 'Jewelry', bg: 'Бижута' } },
+    { _id: 'furniture', title: { en: 'Furniture', bg: 'Мебели' } },
+    { _id: 'accessories', title: { en: 'Accessories', bg: 'Аксесоари' } },
+  ];
+  const products = eligibleProducts(Array.from({ length: 120 }, (_, i) =>
+    document('piece-' + i, { category: roots[i % roots.length] })
+  ));
+  const { paths, fallback } = getGalleryPaths(products);
+  assert.equal(paths.length, 24);
+  assert.equal(fallback, 'blocking');
+  assert.deepEqual(paths[0], { params: { slug: 'piece-0' }, locale: 'en' });
+  assert.equal(paths.some(({ params }) => params.slug === 'piece-119'), false);
+  assert.equal(getProductPage(products, 'piece-119').props.product._id, 'piece-119');
+  for (const locale of ['en', 'bg']) {
+    assert.equal(getGallerySelection(products, locale, null).filteredProducts.length, 120);
+    assert.equal(getGallerySelection(products, locale, 'furniture').filteredProducts.length, 40);
+    const selection = getGallerySelection(products, locale, 'furniture');
+    assert.equal(selection.categories.size, 3);
+    const first = getGalleryPage(selection.filteredProducts, '1');
+    const last = getGalleryPage(selection.filteredProducts, '4');
+    assert.equal(first.items.length, 12);
+    assert.equal(last.items.length, 4);
+    assert.equal(last.total, 40);
+    assert.equal(new Set([...first.items, ...last.items].map((p) => p._id)).size, 16);
+  }
 });

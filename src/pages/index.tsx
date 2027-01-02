@@ -1,3 +1,5 @@
+import { fetchAnnouncementSnapshot } from '@/sanity/lib/announcement';
+import type { AnnouncementSnapshot } from '@/utils/announcement';
 import { getImageAlt } from '@/utils/imageAlt';
 import { BRAND } from '@/config/brand';
 import { useTranslation } from '@/utils/translation';
@@ -16,13 +18,22 @@ import { GALLERY_REVALIDATE_SECONDS, getProductPath, getProductTitle } from '@/u
 import { urlFor } from '@/sanity/lib/imageUrl';
 import { getInquiryConfig } from '@/server/inquiry';
 
-type HomePageProps = HomepageProps & { contactAvailable: boolean; siteOrigin: string | null };
+type HomePageProps = HomepageProps & {
+  contactAvailable: boolean;
+  siteOrigin: string | null;
+  announcementSnapshot: AnnouncementSnapshot | null;
+};
 
 export const getStaticProps: GetStaticProps<HomePageProps> = async ({ locale }) => {
-  const [products, settings] = await Promise.all([fetchGalleryProducts(), fetchHomepageSettings()]);
+  const [products, settings, announcementSnapshot] = await Promise.all([
+    fetchGalleryProducts(),
+    fetchHomepageSettings(),
+    fetchAnnouncementSnapshot(),
+  ]);
   return {
     props: {
       ...getHomepageProps(products, settings, getLocale(locale)),
+      announcementSnapshot,
       contactAvailable: Boolean(getInquiryConfig()),
       siteOrigin: getIndexableOrigin(),
     },
