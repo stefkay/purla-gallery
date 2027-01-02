@@ -110,8 +110,13 @@ test('valid fields normalize input; malformed or unexpected fields fail closed',
     null,
     [],
     {},
-    { ...valid, name: '' },
+    { ...valid, name: 7 },
+    { ...valid, name: [] },
+    { ...valid, name: 'Test\nVisitor' },
+    { ...valid, name: '\x00' },
     { ...valid, name: 'a'.repeat(101) },
+    { ...valid, email: '' },
+    { ...valid, email: null },
     { ...valid, email: 'bad email' },
     { ...valid, email: 'visitor@example.net\r\nBcc: victim@example.net' },
     { ...valid, message: 'short' },
@@ -130,6 +135,26 @@ test('valid fields normalize input; malformed or unexpected fields fail closed',
     { ...valid, productTitle: 'fake' },
   ])
     assert.equal(parseInquiry(body), null, JSON.stringify(body));
+});
+
+test('optional name is normalized to null, and omitted names are not included in email delivery', async () => {
+  const { name: _, ...withoutName } = valid;
+  const absent = parseInquiry(withoutName);
+  assert.deepEqual(absent, { ...valid, name: null });
+  for (const name of ['', '   ', null]) {
+    const input = parseInquiry({ ...valid, name });
+    assert.deepEqual(input, absent);
+    assert.equal(inquiryKey(input, live), inquiryKey(absent, live));
+  }
+  assert.notEqual(inquiryKey(parseInquiry(valid), live), inquiryKey(absent, live));
+  assert.doesNotMatch(makeEmail(absent, undefined, live).text, /Name:/);
+  assert.match(makeEmail(parseInquiry(valid), undefined, live).text, /Name: Test Visitor/);
+
+  const { calls, request } = fakeRequest();
+  assert.equal(await submitInquiry(absent, live, async () => [], request), 'sent');
+  assert.equal(calls[1].body.reply_to, valid.email);
+  assert.doesNotMatch(calls[1].body.text, /Name:/);
+  assert.match(calls[1].body.text, /Email: visitor@example.net/);
 });
 
 function fakeRequest({

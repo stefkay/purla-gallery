@@ -2,6 +2,8 @@
 
 The public site and the API are **disabled by default for sending**. There is one Contact page and one POST endpoint (`/api/inquiry`), shared by general or item-specific inquiries. The latter link carries a public Sanity document ID; the server always rechecks the eligible published catalog before sending. No production CMS writes, extra database, attachments, customer accounts or new npm packages.
 
+The form requires email and message only, with an optional name (omitted from delivery when absent). It warns against sending sensitive data, IDs, documents or payment details. There are no marketing subscriptions through this endpoint. See the [data minimisation rules](PRIVACY.md#privacy-by-design-and-data-minimisation).
+
 ## Local development (no domain needed)
 
 1. Create a free Resend account with your existing Gmail address. Create a **sending access** API key in its dashboard. Keep it private.
@@ -17,7 +19,7 @@ The public site and the API are **disabled by default for sending**. There is on
    INQUIRY_TO_EMAIL=<your registered Gmail>
    ```
 
-3. Run `yarn dev`, open http://localhost:3000/contact, send **synthetic test details only** and check Gmail/spam. Repeat from an item detail page and test BG/EN and theme changes. Reply-to will be the test email address; do not click Reply on fabricated addresses.
+3. Run `yarn dev`, open http://localhost:3000/contact, send **synthetic test details only** (both with and without a name) and check Gmail/spam. Repeat from an item detail page and test BG/EN and theme changes. Reply-to will be the test email address; do not click Reply on fabricated addresses.
 4. To stop sending, remove `INQUIRY_MODE` or change it to `off`, then restart. Do not expose the local development server publicly.
 
 The dummy keys intentionally do not prove bot resistance, so the server only accepts this specific pair in local development on a loopback origin. They never enable a Vercel deployment. Test mode sends through Resend's restricted onboarding sender and is deliberately disallowed in production. No API credentials, Gmail password, recipient or secret Turnstile key appear in client props or NEXT_PUBLIC variables.

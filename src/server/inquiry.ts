@@ -84,7 +84,7 @@ export function getInquiryConfig(
 }
 
 export type InquiryInput = {
-  name: string;
+  name: string | null;
   email: string;
   message: string;
   locale: Locale;
@@ -113,7 +113,7 @@ export function parseInquiry(value: unknown): InquiryInput | null {
     return null;
   const { name, email, message, locale, productId, token } = fields;
   if (
-    typeof name !== 'string' ||
+    (name !== undefined && name !== null && typeof name !== 'string') ||
     typeof email !== 'string' ||
     typeof message !== 'string' ||
     typeof token !== 'string' ||
@@ -121,13 +121,13 @@ export function parseInquiry(value: unknown): InquiryInput | null {
     (productId !== null && !isProductId(productId))
   )
     return null;
-  const cleanName = name.trim();
+  const rawName = typeof name === 'string' ? name : '';
+  const cleanName = rawName.trim() || null;
   const cleanEmail = email.trim();
   const cleanMessage = message.trim().replace(/\r\n?/g, '\n');
   if (
-    name.length > 100 ||
-    !cleanName ||
-    /[\x00-\x1f\x7f]/.test(cleanName) ||
+    rawName.length > 100 ||
+    /[\x00-\x1f\x7f]/.test(rawName) ||
     email.length > 254 ||
     !validEmail(cleanEmail) ||
     message.length > 2000 ||
@@ -187,7 +187,7 @@ export function makeEmail(
     to: [settings.to],
     reply_to: input.email,
     subject: product ? 'Product inquiry' : 'General inquiry',
-    text: `${context}Name: ${input.name}\nEmail: ${input.email}\nLanguage: ${input.locale}\n\n${input.message}`,
+    text: `${context}${input.name ? `Name: ${input.name}\n` : ''}Email: ${input.email}\nLanguage: ${input.locale}\n\n${input.message}`,
   };
 }
 
